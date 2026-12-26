@@ -71,7 +71,7 @@ body.zablokowany>*:not(#brama):not(script){display:none}
 <div id="brama"><form id="brama-f" autocomplete="off"><input id="brama-h" type="password" aria-label=" " autofocus></form></div>
 <header>
   <h1>Panel meczów</h1>
-  <button id="b-aktualizuj" class="glowny" title="Przenosi wyniki z harmonogramu do drabinki, awansuje zwycięzców i wstawia nowe pary do harmonogramu">Aktualizuj dane z harmonogramu do drabinki</button>
+  <button id="b-aktualizuj" class="glowny" title="Przenosi wyniki i linki z harmonogramu do drabinki oraz wstawia do harmonogramu nowe pary z drabinki. Zwycięzców do kolejnej rundy wpisujesz ręcznie.">Aktualizuj dane z harmonogramu do drabinki</button>
   <button id="b-publikuj" class="glowny">Opublikuj na GitHubie</button>
   <button id="b-reset" title="Czyści wszystkie dane turnieju w panelu (plik na GitHubie zmieni się dopiero po publikacji)">Zresetuj turniej</button>
 </header>
@@ -844,9 +844,8 @@ function aktualizujDrabinke(M,opcje){
     }
     if(!bm.kiedy) bm.kiedy=dataPL(p.d.data)+", "+p.s.od;
   });
-  if(opcje&&opcje.tylkoWyniki) return R;
-  /* 2) zwycięzcy awansują do następnej rundy */
-  for(r=0;r<D.length-1;r++) D[r].mecze.forEach(function(bm,j){
+  /* 2) zwycięzcy awansują do następnej rundy – WYŁĄCZONE domyślnie (użytkownik przenosi zawodników ręcznie); działa tylko z opcją {awans:true} */
+  if(opcje&&opcje.awans) for(r=0;r<D.length-1;r++) D[r].mecze.forEach(function(bm,j){
     var l=liczbyWyniku(bm.wynik); if(!l||l[0]===l[1]||pusty(bm.a.n)||pusty(bm.b.n)) return;
     var win=l[0]>l[1]?bm.a:bm.b, nb=D[r+1].mecze[j>>1], side=(j%2===0)?"a":"b";
     if(!nb){ R.ostrz.push("Brak miejsca w rundzie \""+D[r+1].nazwa+"\" (mecz nr "+((j>>1)+1)+") dla zwycięzcy "+win.n+" – dodaj mecz."); return }
@@ -929,7 +928,7 @@ function rysujDrab(){
     +(R?'<label>Nazwa: <input id="dr-nazwa" value="'+esc(R.nazwa)+'" style="width:150px"></label>':'')
     +'<button id="dr-runda-dodaj" title="Dodaje nową rundę po wybranej (albo na początku, gdy nie ma żadnej)">+ Runda</button>'
     +(R?'<button id="dr-runda-usun" class="niebezp" title="Usuwa wybraną rundę razem z jej meczami">Usuń rundę</button>':'')
-    +'</div>'+(R?'<p class="opis">Pary możesz wpisywać ręcznie (zwłaszcza 1. rundę). Zawodnik: „(32) Imię Nazwisko”, flaga: kod kraju. Zwycięzca meczu nr N trafia do meczu nr (N+1)/2 następnej rundy (nieparzysty = pierwszy zawodnik) – usunięcie meczu przesuwa kolejne. Wyniki, awanse i nowe pary w harmonogramie uzupełni przycisk „Aktualizuj” na górze; wszystko, co zmienisz tu ręcznie, zapisze się razem z „Opublikuj na GitHubie”.</p>':'<div class="pusto">Brak rund. Kliknij „+ Runda”.</div>');
+    +'</div>'+(R?'<p class="opis">Pary możesz wpisywać ręcznie (zwłaszcza 1. rundę). Zawodnik: „(32) Imię Nazwisko”, flaga: kod kraju. Zwycięzców do następnej rundy wpisujesz ręcznie. Wyniki i linki z harmonogramu przeniesie przycisk „Aktualizuj” na górze, a nowe pary z drabinki wstawi do harmonogramu; wszystko, co zmienisz tu ręcznie, zapisze się razem z „Opublikuj na GitHubie”.</p>':'<div class="pusto">Brak rund. Kliknij „+ Runda”.</div>');
   if(R){ R.mecze.forEach(function(m,j){h+=wierszDr(drR,j,m)}); h+='<div style="padding:8px 0 0"><button id="dr-mecz-dodaj">+ Mecz</button></div>' }
   e.innerHTML=h; podglad();
 }
@@ -994,7 +993,7 @@ $("#z-drab").onclick=function(){zakladka(true)};
 function pokazRaport(R){
   var r=$("#raport");
   function lista(t,kl,a){return a.length?'<div class="'+kl+'"><h4>'+t+' ('+a.length+')</h4><ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':''}
-  var zm=[]; if(R.wyniki)zm.push("wyniki przeniesione do drabinki: "+R.wyniki); if(R.linki)zm.push("linki przeniesione do drabinki: "+R.linki); if(R.awanse)zm.push("zawodnicy przesunięci do kolejnej rundy: "+R.awanse); if(R.pary)zm.push("nowe pary wstawione do harmonogramu: "+R.pary);
+  var zm=[]; if(R.wyniki)zm.push("wyniki przeniesione do drabinki: "+R.wyniki); if(R.linki)zm.push("linki przeniesione do drabinki: "+R.linki); if(R.pary)zm.push("nowe pary wstawione do harmonogramu: "+R.pary);
   var h=lista("Błędy – tego nie udało się przenieść","bl",R.bledy)+lista("Uwagi","os",R.ostrz)+lista("Zmiany","zm",zm);
   if(!h){r.className="";r.innerHTML="";return}
   r.innerHTML='<button class="mala zam" id="raport-x">Zamknij ✕</button>'+h; r.className="on";
@@ -1011,9 +1010,9 @@ $("#b-wp-kopiuj").onclick=function(){var a=$("#wp-kod-t");a.focus();a.select();
 $("#b-wp-zamknij").onclick=function(){$("#wp-kod").style.display="none"};
 $("#b-aktualizuj").onclick=function(){
   var R=aktualizujDrabinke(M); zapisz(); rysuj(); rysujDrab(); pokazRaport(R);
-  var zm=R.wyniki+R.linki+R.awanse+R.pary;
+  var zm=R.wyniki+R.linki+R.pary;
   if(R.bledy.length) status("Drabinka zaktualizowana częściowo: "+R.bledy.length+" mecz(e) nie pasuje do drabinki – szczegóły poniżej.","err");
-  else if(zm) status("Drabinka zaktualizowana (wyniki: "+R.wyniki+", linki: "+R.linki+", awanse: "+R.awanse+", nowe pary w harmonogramie: "+R.pary+").","ok");
+  else if(zm) status("Drabinka zaktualizowana (wyniki: "+R.wyniki+", linki: "+R.linki+", nowe pary w harmonogramie: "+R.pary+").","ok");
   else status("Drabinka jest aktualna – nic do zmiany.","ok");
 };
 
