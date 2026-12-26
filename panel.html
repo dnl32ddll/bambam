@@ -115,6 +115,7 @@ body.zablokowany>*:not(#brama):not(script){display:none}
       <div class="pasek" style="padding:0;border:0;background:none">
         <label>Dzień: <select id="dzien"></select></label>
         <button id="b-dzien-usun" class="niebezp">Usuń dzień</button>
+        <label style="margin-left:14px">Nazwa turnieju (dla wszystkich dni): <input id="turniej" placeholder="MŚ PDC" style="width:200px"></label>
       </div>
       <div id="edytor"></div>
     </div>
@@ -609,7 +610,7 @@ function normDrab(arr){
 }
 function normalizuj(j){
   var arr=Array.isArray(j)?j:(j&&j.dni)||[];
-  return {drab:normDrab(j&&!Array.isArray(j)?(j.drabinka||j.drab):undefined),dni:arr.map(function(d){return {data:d.data||"",turniej:d.turniej||"",tv:d.tv||"",
+  return {turniej:(j&&!Array.isArray(j)&&j.turniej)||((arr[0]&&arr[0].turniej)||""),drab:normDrab(j&&!Array.isArray(j)?(j.drabinka||j.drab):undefined),dni:arr.map(function(d){return {data:d.data||"",turniej:d.turniej||"",tv:d.tv||"",
     sesje:(d.sesje||[]).map(function(s){return {od:s.od||"",tv:s.tv||"",
       mecze:(s.mecze||[]).map(function(m){return parseMecz(m,s.runda)})}})}})};
 }
@@ -705,17 +706,16 @@ function wierszMeczu(s,j,m,k,d){
   function nz(z){return esc(z.n||"TBA")}
   var sr=(m.sr[0]!==""&&m.sr[1]!=="")?'<span class="mk-sr">('+esc(m.sr[0])+' / '+esc(m.sr[1])+')</span>':'';
   var wyb=d.sesje.length>1?'<select class="przen" data-s="'+j+'" data-m="'+k+'" title="Przenieś mecz do innej sesji">'+d.sesje.map(function(x,i){return '<option value="'+i+'"'+(i===j?' selected':'')+'>Sesja '+(i+1)+(x.od?' (od '+esc(x.od)+')':'')+'</option>'}).join("")+'</select>':'';
-  return '<div class="mk"><span class="nr">'+(k+1)+'.</span><span class="mk-g">'+esc(m.godz||"–")+'</span><span class="mk-r">'+esc(m.runda)+'</span>'
+  return '<div class="mk"><span class="nr">'+(k+1)+'.</span><span class="mk-g">'+esc(m.godz||"TBA")+'</span><span class="mk-r">'+esc(m.runda)+'</span>'
    +'<span class="mk-p">'+nz(m.a)+' '+fl(m.a)+'</span><span class="vs">–</span><span class="mk-p">'+fl(m.b)+' '+nz(m.b)+'</span>'
    +'<span class="mk-w">'+esc(m.wynik||"")+'</span>'+sr+(m.link?'<span class="mk-l" title="'+esc(m.link)+'">link ✓</span>':'')+'<span class="sp"></span>'+wyb+'</div>';
 }
 function rysuj(fokus){
-  bazaWiedzy(); opcjeDni();
+  bazaWiedzy(); opcjeDni(); $("#turniej").value=M.turniej||"";
   var d=M.dni[sel], e=$("#edytor");
   if(!d){e.innerHTML='<div class="pusto">Harmonogram jest pusty. Wpisz mecze z terminami w zakładce „Drabinka” i kliknij „Aktualizuj dane do harmonogramu z drabinki”.</div>';return podglad()}
   var h='<div class="dzien-pola">'
     +'<label>Data<input type="date" readonly title="Data wynika z terminów w drabince" '+pole("d","data",d.data)+'></label>'
-    +'<label>Turniej<input '+pole("d","turniej",d.turniej,'placeholder="MŚ PDC"')+'></label>'
     +'<label>Kanał TV (cały dzień)<input '+pole("d","tv",d.tv,'placeholder="CANAL+ Sport 5"')+'></label></div>';
   d.sesje.forEach(function(s,j){
     h+='<div class="sesja"><div class="sesja-gl"><div class="sesja-pola" style="display:flex;gap:10px;flex-wrap:wrap">'
@@ -774,7 +774,11 @@ $("#edytor").addEventListener("change",function(e){
   if(el.classList&&el.classList.contains("przen")){
     var z=d.sesje[+el.dataset.s], m=z.mecze.splice(+el.dataset.m,1)[0], cel=d.sesje[+el.value]; cel.mecze.push(m); sortSes(cel); zapisz(); rysuj(); return;
   }
-  if(el.dataset&&el.dataset.lvl==="s"&&el.dataset.f==="od"){ sortSesje(d); zapisz(); rysuj() }
+});
+$("#edytor").addEventListener("focusout",function(e){
+  var el=e.target, d=M.dni[sel]; if(!d||!(el.dataset&&el.dataset.lvl==="s"&&el.dataset.f==="od")) return;
+  var przed=d.sesje.slice(); sortSesje(d);
+  if(d.sesje.some(function(x,i){return x!==przed[i]})){ zapisz(); rysuj() }
 });
 function przesun(arr,i,o){var j=i+o; if(j<0||j>=arr.length)return false; var t=arr[i];arr[i]=arr[j];arr[j]=t;return true}
 $("#edytor").addEventListener("click",function(e){
@@ -789,6 +793,7 @@ $("#edytor").addEventListener("click",function(e){
   zapisz(); rysuj();
 });
 function sortSesje(d){ d.sesje.sort(function(a,b){var x=pad5(a.od)||"99:99",y=pad5(b.od)||"99:99";return x<y?-1:x>y?1:0}) }
+$("#turniej").addEventListener("input",function(){M.turniej=this.value;M.dni.forEach(function(d){d.turniej=M.turniej});zapisz();podglad()});
 $("#dzien").addEventListener("change",function(){sel=+this.value;rysuj()});
 $("#b-dzien-usun").onclick=function(){
   var d=M.dni[sel]; if(!d) return;
@@ -996,7 +1001,7 @@ function htmlTabelaWP(D,flagaUrlF,ciemny){
 }
 /* ---------- drabinka -> harmonogram ---------- */
 function pad5(g){var m=/^(\d{1,2}):(\d{2})$/.exec(String(g||"").trim());return m?(m[1].length<2?"0":"")+m[1]+":"+m[2]:""}
-function parsujKiedy(t){var m=/^\s*(\d{1,2})\.(\d{1,2})\.?(?:\D+(\d{1,2}:\d{2}))?\s*$/.exec(String(t||""));return m?{d:+m[1],m:+m[2],g:pad5(m[3])}:null}
+function parsujKiedy(t){var m=/^\s*(\d{1,2})\.(\d{1,2})\.?(?:\s*,?\s*(.*))?$/.exec(String(t||""));if(!m)return null;var g=/(\d{1,2}:\d{2})/.exec(m[3]||"");return {d:+m[1],m:+m[2],g:g?pad5(g[1]):""}}
 function rokDla(d,m,ref){ /* rok, przy którym data wypada najbliżej daty odniesienia (ISO) */
   var r0=+ref.slice(0,4),best=r0,bd=1e18,rt=Date.UTC(+ref.slice(0,4),+ref.slice(5,7)-1,+ref.slice(8,10));
   for(var y=r0-1;y<=r0+1;y++){var df=Math.abs(Date.UTC(y,m-1,d)-rt);if(df<bd){bd=df;best=y}}
@@ -1014,13 +1019,13 @@ function aktualizujHarmonogram(M,dzisISO){
     var k=parsujKiedy(bm.kiedy);
     if(!k){ if(nazwany&&!pusty(bm.a.n)&&!pusty(bm.b.n)) R.bezTerminu.push(bm.a.n+" – "+bm.b.n+" ("+Ru.nazwa+(bm.kiedy?", „"+bm.kiedy+"”":"")+")"); return }
     var iso=rokDla(k.d,k.m,ref)+"-"+("0"+k.m).slice(-2)+"-"+("0"+k.d).slice(-2);
-    var par=(!pusty(bm.a.n)||!pusty(bm.b.n))?[klucz(bm.a.n),klucz(bm.b.n)].sort().join("|"):"#"+j;
+    var par=(!pusty(bm.a.n)||!pusty(bm.b.n))?[klucz(bm.a.n),klucz(bm.b.n)].sort().join("|"):"#?";
     poz.push({iso:iso,g:k.g,kl:(kanon(Ru.nazwa)||klucz(Ru.nazwa))+"|"+par,ord:poz.length,m:{runda:Ru.nazwa,a:kopiaZ(bm.a),b:kopiaZ(bm.b),wynik:bm.wynik||"",sr:[bm.sr[0],bm.sr[1]],link:bm.link||"",godz:k.g}});
   })});
   /* 2) dotychczasowe przypisanie do sesji (dzień + indeks sesji), żeby ręczne grupowanie przetrwało */
-  var stare={}, nowe={}, dni={};
+  var stare={}, dni={}, starKl=[];
   M.dni.forEach(function(d){ dni[d.data]=d; d.sesje.forEach(function(s,si){ s.mecze.forEach(function(m){
-    stare[d.data+"|"+(kanon(m.runda)||klucz(m.runda))+"|"+(pusty(m.a.n)&&pusty(m.b.n)?"#?":[klucz(m.a.n),klucz(m.b.n)].sort().join("|"))]=s;
+    var kk=d.data+"|"+(kanon(m.runda)||klucz(m.runda))+"|"+(pusty(m.a.n)&&pusty(m.b.n)?"#?":[klucz(m.a.n),klucz(m.b.n)].sort().join("|")); stare[kk]=s; if(!(pusty(m.a.n)&&pusty(m.b.n))) starKl.push(kk);
   })})});
   var ileStarych=M.dni.reduce(function(a,d){return a+d.sesje.reduce(function(b,s){return b+s.mecze.length},0)},0);
   /* czyścimy mecze ze starych sesji, ale zostawiamy dni i sesje (godziny „od”, kanały) */
@@ -1030,22 +1035,23 @@ function aktualizujHarmonogram(M,dzisISO){
     var d=dni[p.iso];
     if(!d){
       var wz=null; M.dni.forEach(function(x){ if(x.data<p.iso&&(!wz||x.data>wz.data)) wz=x }); if(!wz) wz=M.dni[0];
-      d={data:p.iso,turniej:wz?wz.turniej:"",tv:wz?wz.tv:"",sesje:[]}; M.dni.push(d); dni[p.iso]=d; R.dni++;
+      d={data:p.iso,turniej:M.turniej||(wz?wz.turniej:""),tv:wz?wz.tv:"",sesje:[]}; M.dni.push(d); dni[p.iso]=d; R.dni++;
     }
     var s=stare[p.iso+"|"+p.kl]; if(s&&d.sesje.indexOf(s)<0) s=null;
     if(!s){
       if(!d.sesje.length){ d.sesje.push({od:p.g||"",tv:"",mecze:[]}) }
       var ss=d.sesje.slice().sort(function(a,b){return pad5(a.od)<pad5(b.od)?-1:pad5(a.od)>pad5(b.od)?1:0});
-      s=ss[0]; if(p.g) ss.forEach(function(x){ if(x.od&&pad5(x.od)<=p.g) s=x });
+      s=p.g?ss[0]:ss[ss.length-1]; if(p.g) ss.forEach(function(x){ if(x.od&&pad5(x.od)<=p.g) s=x });
       R.nowe++;
     }
     s.mecze.push(p.m); R.mecze++;
   });
+  if(M.turniej) M.dni.forEach(function(d){d.turniej=M.turniej});
   /* 3) sprzątanie: puste sesje bez własnego kanału i puste dni znikają */
   M.dni.forEach(function(d){ d.sesje=d.sesje.filter(function(s){return s.mecze.length||s.tv}); d.sesje.sort(function(a,b){return pad5(a.od)<pad5(b.od)?-1:pad5(a.od)>pad5(b.od)?1:0}); d.sesje.forEach(sortSes) });
   var puste=M.dni.filter(function(d){return !d.sesje.length}); puste.forEach(function(d){R.usuniete.push("dzień "+d.data)});
   M.dni=M.dni.filter(function(d){return d.sesje.length}).sort(function(a,b){return a.data<b.data?-1:a.data>b.data?1:0});
-  R.ubyloMeczy=Math.max(0,ileStarych-(R.mecze-R.nowe));
+  var nk={}; poz.forEach(function(p){nk[p.iso+"|"+p.kl]=1}); R.ubyloMeczy=starKl.filter(function(k){return !nk[k]}).length;
   return R;
 }
 /*LOGIKA_END*/
