@@ -16,6 +16,8 @@ button.glowny{background:#2563eb;color:#fff;border-color:#2563eb}
 button.glowny:hover{background:#1d4fc0}
 #b-reset{background:#c62828;color:#fff;border-color:#c62828;font-weight:700}
 #b-reset:hover{background:#a31f1f}
+#b-baza{background:#e6f1ff;color:#0b2a5b;border-color:#bcd7ff}
+#b-baza:hover{background:#d3e6ff}
 button.niebezp{color:#b3261e}
 button.mala{padding:3px 8px}
 input,select,textarea{font:inherit;border:1px solid #b6bcc8;border-radius:5px;padding:5px 7px;background:#fff;min-width:0;color:#1c2434}
@@ -43,7 +45,8 @@ summary{cursor:pointer;font-weight:600}
 .mecze{padding:8px 10px;overflow-x:auto}
 .m{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;padding:6px 0;border-bottom:1px dashed #cfd4de}
 .m:last-child{border-bottom:0}
-.m input,.m .fl,.m .nr,.m .akc{flex-shrink:0}.m .r{width:96px}.m .n{flex:0 1 200px;min-width:100px}.m .k{width:86px}.m .w{width:54px;text-align:center;font-weight:700}.m .sr{width:62px;text-align:center}.m .lk{flex:1 1 120px;min-width:80px;font-size:.8rem;padding-left:6px;padding-right:6px}
+.m input,.m .fl,.m .nr,.m .akc{flex-shrink:0}.m .r{width:96px}.m .n{flex:0 1 200px;min-width:100px}.m .k{width:86px}.m .w{width:54px;text-align:center;font-weight:700}.m .sr{width:62px;text-align:center}.m .lk{flex:0 1 90px;min-width:60px;font-size:.8rem;padding-left:6px;padding-right:6px}.m .gd{width:58px;text-align:center;font-size:.85rem;padding-left:4px;padding-right:4px}
+.m input[readonly]{background:#eceff4;color:#5b6475;cursor:not-allowed}
 .m img{width:18px;height:auto}
 .m .fl{width:18px;display:inline-flex}
 .m .vs{color:#8a93a3}
@@ -74,6 +77,7 @@ body.zablokowany>*:not(#brama):not(script){display:none}
   <button id="b-aktualizuj" class="glowny" title="Przenosi wyniki i linki z harmonogramu do drabinki oraz wstawia do harmonogramu nowe pary z drabinki. Zwycięzców do kolejnej rundy wpisujesz ręcznie.">Aktualizuj dane z harmonogramu do drabinki</button>
   <button id="b-publikuj" class="glowny">Opublikuj na GitHubie</button>
   <button id="b-reset" title="Czyści wszystkie dane turnieju w panelu (plik na GitHubie zmieni się dopiero po publikacji)">Zresetuj turniej</button>
+  <button id="b-baza" title="Przeglądanie i edycja bazy zawodników (nazwisko → flaga)">Baza zawodników</button>
 </header>
 <div id="status"></div>
 <div id="raport"></div>
@@ -91,7 +95,6 @@ body.zablokowany>*:not(#brama):not(script){display:none}
   </div>
   <div class="pasek" style="padding:10px 0 2px;background:none;border:0">
     <button id="b-z-github">Wczytaj z GitHuba</button>
-    <button id="b-baza">Baza zawodników…</button>
   </div>
 </details>
 
@@ -583,10 +586,10 @@ function parseMecz(x,def){
     if(i>0){r=l.slice(i+3).trim();l=l.slice(0,i)}
     i=l.lastIndexOf(" = "); if(i>0){w=l.slice(i+3).trim();l=l.slice(0,i)}
     var p=l.split(" - ");
-    return {runda:r||def||"",a:parseP(p[0]),b:parseP(p[1]),wynik:w,sr:["",""],link:""};
+    return {runda:r||def||"",a:parseP(p[0]),b:parseP(p[1]),wynik:w,sr:["",""],link:"",godz:""};
   }
   var sr=x.sr&&x.sr.length===2?[String(x.sr[0]),String(x.sr[1])]:["",""];
-  return {runda:x.runda||def||"",a:parseP(x.a),b:parseP(x.b),wynik:x.wynik||"",sr:sr,link:String(x.link||"").trim()};
+  return {runda:x.runda||def||"",a:parseP(x.a),b:parseP(x.b),wynik:x.wynik||"",sr:sr,link:String(x.link||"").trim(),godz:String(x.godz||"").trim()};
 }
 var NAZWY_R=["1. runda","2. runda","3. runda","4. runda","Ćwierćfinał","Półfinał","Finał"], LICZBA_R=[64,32,16,8,4,2,1];
 function pustyMeczDr(){return {kiedy:"",a:{n:"",k:""},b:{n:"",k:""},wynik:"",sr:["",""],link:""}}
@@ -616,6 +619,7 @@ function plain(){
       if(m.wynik) x.wynik=m.wynik;
       if(m.sr[0]!==""&&m.sr[1]!=="") x.sr=[m.sr[0],m.sr[1]];
       if(m.link) x.link=m.link;
+      if(m.godz) x.godz=m.godz;
       return x});
     return o})}});
 }
@@ -659,7 +663,8 @@ function sprawdz(){
     d.sesje.forEach(function(s,j){
       if(!/^\d{1,2}:\d{2}$/.test(s.od)) bl.push(d.data+", sesja "+(j+1)+": brak godziny („od”).");
       s.mecze.forEach(function(m,k){
-        if(!m.a.n||!m.b.n) bl.push(d.data+", sesja "+(j+1)+", mecz "+(k+1)+": brak nazwiska.");
+        /* puste nazwisko jest dozwolone – w widżecie wyświetli się jako TBA */
+        if(m.godz&&!/^\d{1,2}:\d{2}$/.test(m.godz)) bl.push(d.data+", sesja "+(j+1)+", mecz "+(k+1)+": godzina meczu w formacie 20:45.");
         if((m.sr[0]===""||m.sr[1]==="")&&(m.sr[0]!==""||m.sr[1]!=="")) bl.push(d.data+", sesja "+(j+1)+", mecz "+(k+1)+": wpisz obie średnie albo żadnej.");
         if(m.link&&!/^https?:\/\/\S+$/i.test(m.link)) bl.push(d.data+", sesja "+(j+1)+", mecz "+(k+1)+": link musi zaczynać się od http:// lub https://.");
       });
@@ -696,11 +701,12 @@ function wierszMeczu(s,j,m,k,n){
   function fl(z,id){var u=flagaUrl(z.k);return '<span class="fl" data-fl="'+id+'">'+(u?'<img src="'+u+'" alt="">':'')+'</span>'}
   return '<div class="m" data-mm="'+j+'.'+k+'"><span class="nr">'+(k+1)+'.</span>'
    +'<input class="lk" '+base+pole("m","link",m.link,'placeholder="link" title="Link: przed wynikiem ikona „i” (INFO), po wpisaniu wyniku ikona statystyk"')+'>'
+   +'<input class="gd" '+base+pole("m","godz",m.godz,'placeholder="godz." title="Godzina meczu, np. 20:45 (trafia do drabinki jako termin)"')+'>'
    +'<input class="r" list="dl-rundy" '+base+pole("m","runda",m.runda,'placeholder="runda"')+'>'
-   +'<input class="n" list="dl-zaw" '+base+pole("m","a.n",m.a.n,'placeholder="Zawodnik 1"')+'>'
+   +'<input class="n" list="dl-zaw" '+base+pole("m","a.n",m.a.n,'placeholder="Zawodnik 1 (puste = TBA)"')+'>'
    +'<input class="k" list="dl-flagi" '+base+pole("m","a.k",m.a.k,'placeholder="flaga"')+'>'+fl(m.a,'a')
    +'<span class="vs">–</span>'
-   +'<input class="n" list="dl-zaw" '+base+pole("m","b.n",m.b.n,'placeholder="Zawodnik 2"')+'>'
+   +'<input class="n" list="dl-zaw" '+base+pole("m","b.n",m.b.n,'placeholder="Zawodnik 2 (puste = TBA)"')+'>'
    +'<input class="k" list="dl-flagi" '+base+pole("m","b.k",m.b.k,'placeholder="flaga"')+'>'+fl(m.b,'b')
    +'<input class="w" '+base+pole("m","wynik",m.wynik,'placeholder="3-0" title="Wynik"')+'>'
    +'<input class="sr" '+base+pole("m","sr0",m.sr[0],'placeholder="śr. 1" title="Średnia zawodnika 1"')+'>'
@@ -784,7 +790,7 @@ $("#edytor").addEventListener("click",function(e){
   var d=M.dni[sel], a=b.dataset.act, j=+b.dataset.s, k=+b.dataset.m, s=d.sesje[j], fok=null;
   if(a==="m-dodaj"){
     var ost=s.mecze[s.mecze.length-1];
-    s.mecze.push({runda:ost?ost.runda:"1. runda",a:{n:"",k:""},b:{n:"",k:""},wynik:"",sr:["",""],link:""}); fok=j+"."+(s.mecze.length-1);
+    s.mecze.push({runda:ost?ost.runda:"1. runda",a:{n:"",k:""},b:{n:"",k:""},wynik:"",sr:["",""],link:"",godz:""}); fok=j+"."+(s.mecze.length-1);
   } else if(a==="m-usun"){ s.mecze.splice(k,1) }
   else if(a==="m-gora"){ przesun(s.mecze,k,-1) } else if(a==="m-dol"){ przesun(s.mecze,k,1) }
   else if(a==="s-dodaj"){ d.sesje.push({od:"20:15",tv:"",mecze:[]}) }
@@ -921,7 +927,7 @@ function kopiaZ(z){return {n:z.n,k:z.k}}
 function dataPL(iso){return iso.slice(8,10)+"."+iso.slice(5,7)}
 function opisM(p){var m=p.m;return m.a.n+" – "+m.b.n+" ("+(m.runda||"?")+", "+dataPL(p.d.data)+")"}
 function aktualizujDrabinke(M,opcje){
-  var R={wyniki:0,linki:0,awanse:0,pary:0,bledy:[],ostrz:[]}, D=M.drab, plan=[], r, j;
+  var R={wyniki:0,linki:0,terminy:0,awanse:0,pary:0,bledy:[],ostrz:[]}, D=M.drab, plan=[], r, j;
   M.dni.slice().sort(function(a,b){return a.data<b.data?-1:a.data>b.data?1:0}).forEach(function(d){
     d.sesje.slice().sort(function(a,b){return a.od<b.od?-1:a.od>b.od?1:0}).forEach(function(s){
       s.mecze.forEach(function(m){plan.push({d:d,s:s,m:m,r:numerRundy(m.runda,D)})})})});
@@ -932,21 +938,22 @@ function aktualizujDrabinke(M,opcje){
     if(p.r<0){ R.bledy.push(op+": nieznana runda."); return }
     var j=szukaj(D[p.r].mecze,m.a.n,m.b.n);
     if(j<0){ if(m.wynik) R.bledy.push(op+": nie ma takiego meczu w drabince (sprawdź nazwiska i rundę)."); else R.ostrz.push(op+": jest w harmonogramie, ale nie ma go w drabince."); return }
-    var bmL=D[p.r].mecze[j];
-    if(m.link&&bmL.link!==m.link){ bmL.link=m.link; R.linki++ }
-    if(!m.wynik) return;
+    var bm=D[p.r].mecze[j], odw=klucz(bm.a.n)!==klucz(m.a.n);
+    /* pola drabinki (link, termin, wynik, średnie) są lustrem harmonogramu – użytkownik nie wpisuje ich w drabince */
+    var nl=m.link||""; if((bm.link||"")!==nl){ bm.link=nl; R.linki++ }
+    if(m.godz){ var nk=dataPL(p.d.data)+", "+m.godz; if(bm.kiedy!==nk){ bm.kiedy=nk; R.terminy++ } }
+    else if(!bm.kiedy){ bm.kiedy=dataPL(p.d.data)+", "+p.s.od; R.terminy++ }
+    if(!m.wynik){ if(bm.wynik||bm.sr[0]!==""||bm.sr[1]!==""){ bm.wynik=""; bm.sr=["",""]; R.wyniki++ } return }
     var l=liczbyWyniku(m.wynik);
     if(!l||l[0]===l[1]){ R.bledy.push(op+": z wyniku „"+m.wynik+"” nie da się ustalić zwycięzcy (wpisz np. 3-1)."); return }
-    var bm=D[p.r].mecze[j], odw=klucz(bm.a.n)!==klucz(m.a.n);
     var w=(odw?l[1]:l[0])+"-"+(odw?l[0]:l[1]);
-    var maSr=m.sr[0]!==""&&m.sr[1]!=="", sr=maSr?(odw?[m.sr[1],m.sr[0]]:[m.sr[0],m.sr[1]]):bm.sr;
+    var maSr=m.sr[0]!==""&&m.sr[1]!=="", sr=maSr?(odw?[m.sr[1],m.sr[0]]:[m.sr[0],m.sr[1]]):["",""];
     var bl=liczbyWyniku(bm.wynik), stary=bl?bl[0]+"-"+bl[1]:"";
-    var zm=stary!==w||(maSr&&(!(liczba(bm.sr[0])===liczba(sr[0]))||!(liczba(bm.sr[1])===liczba(sr[1]))));
+    var zm=stary!==w||(maSr?(!(liczba(bm.sr[0])===liczba(sr[0]))||!(liczba(bm.sr[1])===liczba(sr[1]))):(bm.sr[0]!==""||bm.sr[1]!==""));
     if(zm){
       if(stary&&stary!==w) R.ostrz.push(op+": nadpisano wcześniejszy wynik w drabince ("+stary+" → "+w+").");
-      bm.wynik=w; if(maSr) bm.sr=[sr[0],sr[1]]; R.wyniki++;
+      bm.wynik=w; bm.sr=[sr[0],sr[1]]; R.wyniki++;
     }
-    if(!bm.kiedy) bm.kiedy=dataPL(p.d.data)+", "+p.s.od;
   });
   /* 2) zwycięzcy awansują do następnej rundy – WYŁĄCZONE domyślnie (użytkownik przenosi zawodników ręcznie); działa tylko z opcją {awans:true} */
   if(opcje&&opcje.awans) for(r=0;r<D.length-1;r++) D[r].mecze.forEach(function(bm,j){
@@ -1011,17 +1018,17 @@ function wierszDr(r,j,m){
   function fl(z,id){var u=flagaUrl(z.k);return '<span class="fl" data-fl="'+id+'">'+(u?'<img src="'+u+'" alt="">':'')+'</span>'}
   function p(f,v,att){return base+'data-f="'+f+'" value="'+esc(v)+'" '+(att||'')}
   return '<div class="m" data-dj="'+j+'"><span class="nr">'+(j+1)+'.</span>'
-   +'<input class="lk" '+p("link",m.link,'placeholder="link" title="Link: przed wynikiem ikona „i” (INFO), po wpisaniu wyniku ikona statystyk"')+'>'
-   +'<input class="r" '+p("kiedy",m.kiedy,'placeholder="kiedy" title="np. 27.12, 20:15"')+'>'
+   +'<input class="lk" '+p("link",m.link,'placeholder="link" readonly title="Uzupełnia się z harmonogramu przyciskiem „Aktualizuj”"')+'>'
+   +'<input class="r" '+p("kiedy",m.kiedy,'placeholder="kiedy" readonly title="Uzupełnia się z harmonogramu przyciskiem „Aktualizuj”"')+'>'
    +'<input class="n" list="dl-zaw" '+p("a.n",m.a.n,'placeholder="Zawodnik 1"')+'>'
    +'<input class="k" list="dl-flagi" '+p("a.k",m.a.k,'placeholder="flaga"')+'>'+fl(m.a,'a')
    +'<span class="vs">–</span>'
    +'<input class="n" list="dl-zaw" '+p("b.n",m.b.n,'placeholder="Zawodnik 2"')+'>'
    +'<input class="k" list="dl-flagi" '+p("b.k",m.b.k,'placeholder="flaga"')+'>'+fl(m.b,'b')
-   +'<input class="w" '+p("wynik",m.wynik,'placeholder="3-0" title="Wynik"')+'>'
-   +'<input class="sr" '+p("sr0",m.sr[0],'placeholder="śr. 1"')+'>'
-   +'<input class="sr" '+p("sr1",m.sr[1],'placeholder="śr. 2"')+'>'
-   +'<span class="akc"><button class="mala niebezp" data-act="dr-czysc" '+base+'title="Wyczyść wynik i średnie">wynik ✕</button><button class="mala niebezp" data-act="dr-usun" '+base+'title="Usuń ten mecz z drabinki">✕</button></span></div>';
+   +'<input class="w" '+p("wynik",m.wynik,'placeholder="3-0" readonly title="Uzupełnia się z harmonogramu przyciskiem „Aktualizuj”"')+'>'
+   +'<input class="sr" '+p("sr0",m.sr[0],'placeholder="śr. 1" readonly title="Uzupełnia się z harmonogramu przyciskiem „Aktualizuj”"')+'>'
+   +'<input class="sr" '+p("sr1",m.sr[1],'placeholder="śr. 2" readonly title="Uzupełnia się z harmonogramu przyciskiem „Aktualizuj”"')+'>'
+   +'<span class="akc"><button class="mala niebezp" data-act="dr-usun" '+base+'title="Usuń ten mecz z drabinki">✕</button></span></div>';
 }
 function rysujDrab(){
   if(drR>=M.drab.length) drR=Math.max(M.drab.length-1,0);
@@ -1032,7 +1039,7 @@ function rysujDrab(){
     +(R?'<label>Nazwa: <input id="dr-nazwa" value="'+esc(R.nazwa)+'" style="width:150px"></label>':'')
     +'<button id="dr-runda-dodaj" title="Dodaje nową rundę po wybranej (albo na początku, gdy nie ma żadnej)">+ Runda</button>'
     +(R?'<button id="dr-runda-usun" class="niebezp" title="Usuwa wybraną rundę razem z jej meczami">Usuń rundę</button>':'')
-    +'</div>'+(R?'<p class="opis">Pary możesz wpisywać ręcznie (zwłaszcza 1. rundę). Zawodnik: „(32) Imię Nazwisko”, flaga: kod kraju. Zwycięzców do następnej rundy wpisujesz ręcznie. Wyniki i linki z harmonogramu przeniesie przycisk „Aktualizuj” na górze, a nowe pary z drabinki wstawi do harmonogramu; wszystko, co zmienisz tu ręcznie, zapisze się razem z „Opublikuj na GitHubie”.</p>':'<div class="pusto">Brak rund. Kliknij „+ Runda”.</div>');
+    +'</div>'+(R?'<p class="opis">Pary możesz wpisywać ręcznie (zwłaszcza 1. rundę). Zawodnik: „(32) Imię Nazwisko”, flaga: kod kraju. Zwycięzców do następnej rundy wpisujesz ręcznie. Link, termin, wynik i średnie (szare pola) uzupełnia się z harmonogramu przyciskiem „Aktualizuj” na górze, a on też wstawi nowe pary z drabinki do harmonogramu; wszystko, co zmienisz tu ręcznie, zapisze się razem z „Opublikuj na GitHubie”.</p>':'<div class="pusto">Brak rund. Kliknij „+ Runda”.</div>');
   if(R){ R.mecze.forEach(function(m,j){h+=wierszDr(drR,j,m)}); h+='<div style="padding:8px 0 0"><button id="dr-mecz-dodaj">+ Mecz</button></div>' }
   e.innerHTML=h; podglad();
 }
@@ -1074,7 +1081,6 @@ $("#drab-edytor").addEventListener("click",function(e){
   }
   var b=t.closest("button[data-act]"); if(!b) return;
   var R2=M.drab[+b.dataset.r], m=R2.mecze[+b.dataset.j];
-  if(b.dataset.act==="dr-czysc"){ m.wynik=""; m.sr=["",""]; zapisz(); rysujDrab(); return }
   if(b.dataset.act==="dr-usun"){
     if((m.a.n||m.b.n||m.wynik)&&!confirm("Usunąć mecz "+(m.a.n||"?")+" – "+(m.b.n||"?")+" z drabinki? Kolejne mecze w tej rundzie przesuną się o jedno miejsce w górę.")) return;
     R2.mecze.splice(+b.dataset.j,1); zapisz(); rysujDrab()
@@ -1098,7 +1104,7 @@ $("#z-drab").onclick=function(){zakladka(true)};
 function pokazRaport(R){
   var r=$("#raport");
   function lista(t,kl,a){return a.length?'<div class="'+kl+'"><h4>'+t+' ('+a.length+')</h4><ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':''}
-  var zm=[]; if(R.wyniki)zm.push("wyniki przeniesione do drabinki: "+R.wyniki); if(R.linki)zm.push("linki przeniesione do drabinki: "+R.linki); if(R.pary)zm.push("nowe pary wstawione do harmonogramu: "+R.pary);
+  var zm=[]; if(R.wyniki)zm.push("wyniki przeniesione do drabinki: "+R.wyniki); if(R.linki)zm.push("linki przeniesione do drabinki: "+R.linki); if(R.terminy)zm.push("terminy meczów w drabince: "+R.terminy); if(R.pary)zm.push("nowe pary wstawione do harmonogramu: "+R.pary);
   var h=lista("Błędy – tego nie udało się przenieść","bl",R.bledy)+lista("Uwagi","os",R.ostrz)+lista("Zmiany","zm",zm);
   if(!h){r.className="";r.innerHTML="";return}
   r.innerHTML='<button class="mala zam" id="raport-x">Zamknij ✕</button>'+h; r.className="on";
@@ -1115,9 +1121,9 @@ $("#b-wp-kopiuj").onclick=function(){var a=$("#wp-kod-t");a.focus();a.select();
 $("#b-wp-zamknij").onclick=function(){$("#wp-kod").style.display="none"};
 $("#b-aktualizuj").onclick=function(){
   var R=aktualizujDrabinke(M); zapisz(); rysuj(); rysujDrab(); pokazRaport(R);
-  var zm=R.wyniki+R.linki+R.pary;
+  var zm=R.wyniki+R.linki+R.terminy+R.pary;
   if(R.bledy.length) status("Drabinka zaktualizowana częściowo: "+R.bledy.length+" mecz(e) nie pasuje do drabinki – szczegóły poniżej.","err");
-  else if(zm) status("Drabinka zaktualizowana (wyniki: "+R.wyniki+", linki: "+R.linki+", nowe pary w harmonogramie: "+R.pary+").","ok");
+  else if(zm) status("Drabinka zaktualizowana (wyniki: "+R.wyniki+", linki: "+R.linki+", terminy: "+R.terminy+", nowe pary w harmonogramie: "+R.pary+").","ok");
   else status("Drabinka jest aktualna – nic do zmiany.","ok");
 };
 
