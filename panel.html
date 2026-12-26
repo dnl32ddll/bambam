@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Panel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#eef0f3;color:#1c2434;font-size:14px}
+header{background:#0b2a5b;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:1.1rem;margin:0;flex:1}
+button{font:inherit;cursor:pointer;border:1px solid #9aa3b2;background:#fff;border-radius:6px;padding:6px 12px;color:#1c2434}
+button:hover{background:#e6ebf5}
+button.glowny{background:#2563eb;color:#fff;border-color:#2563eb}
+button.glowny:hover{background:#1d4fc0}
+button.niebezp{color:#b3261e}
+button.mala{padding:3px 8px}
+input,select,textarea{font:inherit;border:1px solid #b6bcc8;border-radius:5px;padding:5px 7px;background:#fff;min-width:0;color:#1c2434}
+input::placeholder{color:#a3aab8;font-weight:400}
+input:focus,select:focus,textarea:focus{outline:2px solid #2563eb55;border-color:#2563eb}
+.pasek{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid #d5d9e0;align-items:center}
+#status{padding:8px 16px;font-weight:600;display:none}
+#status.ok{display:block;background:#e3f4e6;color:#14632b}
+#status.err{display:block;background:#fde7e5;color:#b3261e}
+#status.info{display:block;background:#e6edfb;color:#1d3f91}
+details{background:#fff;border-bottom:1px solid #d5d9e0;padding:8px 16px}
+summary{cursor:pointer;font-weight:600}
+.ustaw{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px;margin-top:10px}
+.ustaw label{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:#5b6475}
+.ustaw label.cala{grid-column:1/-1}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 16px;max-width:2100px;margin:0 auto}
+@media(min-width:1150px){.app{width:90%;grid-template-columns:minmax(0,1fr) 360px}.podglad{position:sticky;top:12px;align-self:start}}
+.karta{background:#fff;border:1px solid #d5d9e0;border-radius:8px;padding:12px}
+.dzien-pola{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.dzien-pola label,.sesja-pola label{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:#5b6475}
+.dzien-pola input{min-width:150px}
+.sesja{border:1px solid #c9cfda;border-radius:8px;margin-top:12px;background:#f8f9fb}
+.sesja-gl{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding:10px;background:#dfe4ee;border-radius:8px 8px 0 0}
+.sesja-gl .sp{flex:1}
+.mecze{padding:8px 10px;overflow-x:auto}
+.m{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;padding:6px 0;border-bottom:1px dashed #cfd4de}
+.m:last-child{border-bottom:0}
+.m input,.m .fl,.m .nr,.m .akc{flex-shrink:0}.m .r{width:96px}.m .n{flex:0 1 200px;min-width:100px}.m .k{width:86px}.m .w{width:54px;text-align:center;font-weight:700}.m .sr{width:62px;text-align:center}.m .lk{flex:1 1 120px;min-width:80px;font-size:.8rem;padding-left:6px;padding-right:6px}
+.m img{width:18px;height:auto}
+.m .fl{width:18px;display:inline-flex}
+.m .vs{color:#8a93a3}
+.m .nr{width:22px;color:#8a93a3;text-align:right;font-size:.8rem}
+.m .akc{display:flex;gap:3px;margin-left:auto}
+.opis{font-size:.75rem;color:#6b7385;margin:2px 0 4px}
+iframe{width:100%;border:0;display:block;background:#051935;border-radius:8px;min-height:200px}
+.podglad h3{margin:0 0 8px;font-size:.95rem}
+textarea.json{width:100%;height:130px;font-family:Consolas,monospace;font-size:.8rem}
+.pusto{padding:20px;text-align:center;color:#6b7385}
+#brama{position:fixed;inset:0;z-index:99;background:#fff;display:flex;align-items:center;justify-content:center}
+#brama input{width:140px;border:0;border-bottom:1px solid #e3e3e3;border-radius:0;background:transparent;text-align:center;outline:none;padding:4px;color:#1c2434}
+#brama input:focus{outline:none;border-bottom-color:#cfcfcf}
+#raport{display:none;margin:0;padding:10px 16px;background:#fff;border-bottom:1px solid #d5d9e0;font-size:.85rem}
+#raport.on{display:block}
+#raport h4{margin:8px 0 3px;font-size:.85rem}
+#raport ul{margin:0;padding-left:20px}
+#raport .zam{float:right}
+#raport .bl h4{color:#b3261e}#raport .os h4{color:#8a5a00}#raport .zm h4{color:#14632b}
+.podglad button.on,.zakl button.on{background:#0b2a5b;color:#fff;border-color:#0b2a5b}
+body.zablokowany>*:not(#brama):not(script){display:none}
+</style>
+</head>
+<body class="zablokowany">
+<div id="brama"><form id="brama-f" autocomplete="off"><input id="brama-h" type="password" aria-label=" " autofocus></form></div>
+<header>
+  <h1>Panel meczów</h1>
+  <button id="b-aktualizuj" class="glowny" title="Przenosi wyniki z harmonogramu do drabinki, awansuje zwycięzców i wstawia nowe pary do harmonogramu">Aktualizuj dane z harmonogramu do drabinki</button>
+  <button id="b-publikuj" class="glowny">Opublikuj na GitHubie</button>
+</header>
+<div id="status"></div>
+<div id="raport"></div>
+
+<details id="ustawienia">
+  <summary>Ustawienia publikacji i wczytywania</summary>
+  <div class="ustaw">
+    <label>Repozytorium (konto/nazwa)<input id="u-repo" placeholder="dnl32ddll/m"></label>
+    <label>Gałąź<input id="u-galaz" placeholder="main"></label>
+    <label>Ścieżka pliku z danymi<input id="u-sciezka" placeholder="meczow.json"></label>
+    <label>Plik widżetu (do podglądu)<input id="u-widzet" placeholder="index.html"></label>
+    <label class="cala">Token GitHub (tylko do zapisu; zostaje w tej przeglądarce)
+      <input id="u-token" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+    <label class="cala" style="flex-direction:row;align-items:center;gap:6px"><input id="u-zapam" type="checkbox"> Zapamiętaj token w tej przeglądarce</label>
+  </div>
+  <div class="pasek" style="padding:10px 0 2px;background:none;border:0">
+    <button id="b-z-github">Wczytaj z GitHuba</button>
+  </div>
+</details>
+
+<div class="pasek zakl" id="zakladki"><button id="z-harm" class="on">Harmonogram</button><button id="z-drab">Drabinka</button></div>
+<div class="app">
+  <main>
+    <div class="karta" id="karta-drab" style="display:none">
+      <div id="drab-edytor"></div>
+      <div class="pasek" style="padding:14px 0 8px;margin-top:10px;border:0;border-top:1px solid #cfd4de;background:none"><button id="b-wp-html" title="Awaryjnie: odtwarza kod HTML tabeli z WordPressa na podstawie drabinki z panelu">Generuj kod HTML tabeli (WordPress)</button> <label style="font-size:.85rem;margin-left:8px"><input id="wp-ciemny" type="checkbox" checked> ciemne kolory jak w widżecie (style w kodzie)</label></div>
+      <div id="wp-kod" style="display:none;margin-bottom:10px"><textarea class="json" id="wp-kod-t" readonly style="width:100%;height:130px"></textarea><div style="margin-top:4px"><button id="b-wp-kopiuj">Kopiuj kod</button> <button id="b-wp-zamknij">Zamknij</button></div></div>
+    </div>
+    <div class="karta" id="karta-harm">
+      <div class="pasek" style="padding:0;border:0;background:none">
+        <label>Dzień: <select id="dzien"></select></label>
+        <button id="b-dzien-dodaj">+ Dzień</button>
+        <button id="b-dzien-usun" class="niebezp">Usuń dzień</button>
+      </div>
+      <div id="edytor"></div>
+    </div>
+  </main>
+  <aside class="podglad karta">
+    <h3>Podgląd na żywo</h3>
+    <div class="pasek" style="padding:0 0 8px;border:0;background:none"><button class="mala on" id="pw-mecze">Mecze</button><button class="mala" id="pw-drab">Drabinka</button></div>
+    <iframe id="pod" title="Podgląd widżetu"></iframe>
+    <p class="opis" id="pod-info"></p>
+  </aside>
+</div>
+
+<datalist id="dl-zaw"></datalist>
+<datalist id="dl-flagi"></datalist>
+<datalist id="dl-rundy"></datalist>
+
+<script>
+/* dane początkowe (kopia aktualnego meczow.json) */
+const START = {"dni":[
+ {"data":"2026-12-11","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"20:15","mecze":[
+   {"runda":"1. runda","a":"(32) Joe Cullen|gb-eng","b":"Tommy Morris|gb-eng","wynik":"3-1","sr":["96,96","91,54"]},
+   {"runda":"1. runda","a":"Max Hopp|de","b":"Greg Ritchie|gb-sct","wynik":"3-2","sr":["97,73","93,94"]},
+   {"runda":"1. runda","a":"(1) Luke Littler|gb-eng","b":"Christian Kist|nl","wynik":"3-0","sr":["102,10","91,75"]},
+   {"runda":"1. runda","a":"Jeffrey de Graaf|se","b":"David Fidler|cz","wynik":"3-0","sr":["94,98","86,31"]}
+  ]}
+ ]},
+ {"data":"2026-12-12","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:45","mecze":[
+   {"runda":"1. runda","a":"Scott Williams|gb-eng","b":"Jeffrey de Zwaan|nl","wynik":"3-0","sr":["93,59","85,27"]},
+   {"runda":"1. runda","a":"(25) Cameron Menzies|gb-sct","b":"Jack Drayton|gb-eng","wynik":"0-3","sr":["88,57","89,84"]},
+   {"runda":"1. runda","a":"Callan Rydz|gb-eng","b":"Kaya Baysal|tr","wynik":"3-0","sr":["93,24","92,91"]},
+   {"runda":"1. runda","a":"(11) Wessel Nijman|nl","b":"Jamai van den Herik|nl","wynik":"3-2","sr":["95,55","93,05"]}
+  ]},
+  {"od":"20:15","mecze":[
+   {"runda":"1. runda","a":"Maik Kuivenhoven|nl","b":"Adam Sevada|us","wynik":"2-3","sr":["83,49","87,51"]},
+   {"runda":"1. runda","a":"(26) Niels Zonneveld|nl","b":"Gary Mawson|us","wynik":"3-0","sr":["97,73","86,42"]},
+   {"runda":"1. runda","a":"(8) James Wade|gb-eng","b":"Beau Greaves|gb-eng","wynik":"0-3","sr":["83,34","94,81"]},
+   {"runda":"1. runda","a":"Gabriel Clemens|de","b":"Mal Cuming|au","wynik":"3-2","sr":["89,86","92,18"]}
+  ]}
+ ]},
+ {"data":"2026-12-13","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:45","mecze":[
+   {"runda":"1. runda","a":"Ian White|gb-eng","b":"Kam Weng Cheng|mo","wynik":"3-0","sr":["96,39","85,97"]},
+   {"runda":"1. runda","a":"Connor Scutt|gb-eng","b":"Carl Wilson|gb-eng","wynik":"3-1","sr":["100,1","80,76"]},
+   {"runda":"1. runda","a":"(28) Andrew Gilding|gb-eng","b":"Lok Yin Lee|hk","wynik":"3-0","sr":["96,58","84,91"]},
+   {"runda":"1. runda","a":"(16) Chris Dobey|gb-eng","b":"Cor Dekker|no","wynik":"2-3","sr":["96,58","91,98"]}
+  ]},
+  {"od":"20:15","mecze":[
+   {"runda":"1. runda","a":"Madars Razma|lv","b":"Paolo Nebrida|ph","wynik":"1-3","sr":["85,23","87,22"]},
+   {"runda":"1. runda","a":"Lukas Wenig|de","b":"Vicky Pruim|se","wynik":"3-0","sr":["82,42","75,31"]},
+   {"runda":"1. runda","a":"(2) Gian van Veen|nl","b":"Fred Krueger|us","wynik":"3-0","sr":["100,95","78,02"]},
+   {"runda":"1. runda","a":"(18) Gary Anderson|gb-sct","b":"Jurjen van der Velde|nl","wynik":"3-0","sr":["93,94","77,89"]}
+  ]}
+ ]},
+ {"data":"2026-12-14","turniej":"MŚ PDC","tv":"C+ Sport 2 (od 20), C+ Sport 5 (od 22), Superbet","sesje":[
+  {"od":"20:15","mecze":[
+   {"runda":"1. runda","a":"Kim Huybrechts|be","b":"Haruki Muramatsu|jp","wynik":"0-3","sr":["86,93","92,46"]},
+   {"runda":"1. runda","a":"(24) Rob Cross|gb-eng","b":"Derek Coulson|gb-wls","wynik":"3-0","sr":["97,11","89,81"]},
+   {"runda":"1. runda","a":"(7) Ross Smith|gb-eng","b":"Rusty-Jake Rodriguez|at","wynik":"3-1","sr":["99,47","90,57"]},
+   {"runda":"1. runda","a":"Michael Smith|gb-eng","b":"Brody Klinge|au","wynik":"3-0","sr":["105,98","89,30"]}
+  ]}
+ ]},
+ {"data":"2026-12-15","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:45","mecze":[
+   {"runda":"1. runda","a":"Justin Hood|gb-eng","b":"Daniel Larsson|se","wynik":"3-1","sr":["93,60","86,80"]},
+   {"runda":"1. runda","a":"(31) Daryl Gurney|gb-nir","b":"Andras Borbely|hu","wynik":"3-0","sr":["88,41","82,90"]},
+   {"runda":"1. runda","a":"Alan Soutar|gb-sct","b":"Alexander Merkx|nl","wynik":"3-0","sr":["96,69","89,03"]},
+   {"runda":"1. runda","a":"(14) Ryan Searle|gb-eng","b":"Tom Sykes|gb-eng","wynik":"3-2","sr":["95,96","100,30"]}
+  ]},
+  {"od":"20:15","mecze":[
+   {"runda":"1. runda","a":"Cristo Reyes|es","b":"Archie Self|gb-eng","wynik":"1-3","sr":["86,46","88,31"]},
+   {"runda":"1. runda","a":"James Hurrell|gb-eng","b":"Charlie Manby|gb-eng","wynik":"2-3","sr":["90,50","90,69"]},
+   {"runda":"1. runda","a":"(5) Jonny Clayton|gb-wls","b":"Joe Hunt|gb-eng","wynik":"2-3","sr":["93,62","87,93"]},
+   {"runda":"1. runda","a":"(22) Damon Heta|au","b":"Anton Oestlund|se","wynik":"3-2","sr":["92,09","86,92"]}
+  ]}
+ ]},
+ {"data":"2026-12-16","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:45","mecze":[
+   {"runda":"1. runda","a":"Sebastian Białecki|pl","b":"Christian Perez|ph","wynik":"1-3","sr":["89,70","93,10"]},
+   {"runda":"1. runda","a":"Rob Owen|gb-wls","b":"David Cameron|ca","wynik":"3-0","sr":["104,01","92,53"]},
+   {"runda":"1. runda","a":"(17) Kevin Doets|nl","b":"Dawid Herberg|pl","wynik":"3-0","sr":["84,45","74,10"]},
+   {"runda":"1. runda","a":"(13) Josh Rock|gb-nir","b":"Adam Gawlas|cz","wynik":"1-3","sr":["86,97","89,90"]}
+  ]},
+  {"od":"20:15","mecze":[
+   {"runda":"1. runda","a":"Karel Sedlacek|cz","b":"David Munyua|ke","wynik":"3-0","sr":["80,93","76,27"]},
+   {"runda":"1. runda","a":"Raymond van Barneveld|nl","b":"Gemma Hayter|gb-eng","wynik":"3-1","sr":["84,73","72,82"]},
+   {"runda":"1. runda","a":"(4) Luke Humphries|gb-eng","b":"Owen Bates|gb-eng","wynik":"3-0","sr":["96,76","91,84"]},
+   {"runda":"1. runda","a":"(30) Niko Springer|de","b":"Tom Bissell|gb-eng","wynik":"3-2","sr":["91,25","84,55"]}
+  ]}
+ ]},
+ {"data":"2026-12-17","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:45","mecze":[
+   {"runda":"1. runda","a":"Mensur Suljović|at","b":"Stef Kosters|nl","wynik":"3-0","sr":["88,20","81,74"]},
+   {"runda":"1. runda","a":"Ritchie Edhouse|gb-eng","b":"Darius Labanauskas|lt","wynik":"3-1","sr":["92,25","88,36"]},
+   {"runda":"1. runda","a":"(23) Dirk van Duijvenbode|nl","b":"Rudie van Staden|za","wynik":"3-1","sr":["88,92","88,83"]},
+   {"runda":"1. runda","a":"(10) Stephen Bunting|gb-eng","b":"Motomu Sakai|jp","wynik":"3-0","sr":["86,20","82,87"]}
+  ]},
+  {"od":"20:15","mecze":[
+   {"runda":"1. runda","a":"Bradley Brooks|gb-eng","b":"Paul Krohne|de","wynik":"3-2","sr":["82,68","83,13"]},
+   {"runda":"1. runda","a":"(20) Jermaine Wattimena|nl","b":"Jesus Salate|ar","wynik":"3-0","sr":["91,94","88,25"]},
+   {"runda":"1. runda","a":"(3) Gerwyn Price|gb-wls","b":"Raymond Smith|au","wynik":"2-3","sr":["90,11","92,52"]},
+   {"runda":"1. runda","a":"Ricky Evans|gb-eng","b":"Darryl Pilgrim|gb-eng","wynik":"3-0","sr":["88,27","86,10"]}
+  ]}
+ ]},
+ {"data":"2026-12-18","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:45","mecze":[
+   {"runda":"1. runda","a":"Brendan Dolan|ie","b":"Ryuta Arihara|jp","wynik":"2-3","sr":["91,28","90,99"]},
+   {"runda":"1. runda","a":"(27) Ryan Joyce|gb-eng","b":"Leon Weber|de","wynik":"3-2","sr":["89,49","81,87"]},
+   {"runda":"1. runda","a":"Peter Wright|gb-sct","b":"Henry Coates|gb-eng","wynik":"1-3","sr":["89,00","99,17"]},
+   {"runda":"1. runda","a":"(12) Martin Schindler|de","b":"Mario Vandenbogaerde|be","wynik":"3-1","sr":["95,98","86,41"]}
+  ]},
+  {"od":"20:15","mecze":[
+   {"runda":"1. runda","a":"Mickey Mansell|ie","b":"Cam Crabtree|gb-eng","wynik":"0-3","sr":["84,27","86,80"]},
+   {"runda":"1. runda","a":"Keane Barry|ie","b":"Fallon Sherrock|gb-eng","wynik":"3-1","sr":["94,46","85,28"]},
+   {"runda":"1. runda","a":"(6) Michael van Gerwen|nl","b":"Jose Marques|pt","wynik":"3-0","sr":["96,19","93,96"]},
+   {"runda":"1. runda","a":"(29) William O’Connor|ie","b":"Lihao Wen|cn","wynik":"3-0","sr":["95,53","85,17"]}
+  ]}
+ ]},
+ {"data":"2026-12-19","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:45","mecze":[
+   {"runda":"1. runda","a":"Richard Veenstra|nl","b":"Man Lok Leung|hk","wynik":"0-3","sr":["86,48","90,23"]},
+   {"runda":"1. runda","a":"Dave Chisnall|gb-eng","b":"Lisa Ashton|gb-eng","wynik":"3-0","sr":["88,32","80,43"]},
+   {"runda":"1. runda","a":"(21) Krzysztof Ratajski|pl","b":"Jim Long|ca","wynik":"3-0","sr":["97,48","88,33"]},
+   {"runda":"1. runda","a":"(15) Danny Noppert|nl","b":"Brayden Hall|ca","wynik":"3-2","sr":["93,19","83,63"]}
+  ]},
+  {"od":"20:15","mecze":[
+   {"runda":"1. runda","a":"Mike de Decker|be","b":"Nitin Kumar|in","wynik":"2-3","sr":["84,54","85,88"]},
+   {"runda":"1. runda","a":"Ricardo Pietreczko|de","b":"Daniel Klose|de","wynik":"3-0","sr":["92,34","89,43"]},
+   {"runda":"1. runda","a":"(9) Nathan Aspinall|gb-eng","b":"Jimmy van Schie|nl","wynik":"3-1","sr":["104,56","94,95"]},
+   {"runda":"1. runda","a":"(19) Luke Woodhouse|gb-eng","b":"Ben Robb|nz","wynik":"3-1","sr":["97,54","85,96"]}
+  ]}
+ ]},
+ {"data":"2026-12-20","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:45","mecze":[
+   {"runda":"2. runda","a":"Cor Dekker|no","b":"Ian White|gb-eng","wynik":"3-1","sr":["88,08","88,76"]},
+   {"runda":"2. runda","a":"(28) Andrew Gilding|gb-eng","b":"Haruki Muramatsu|jp","wynik":"3-1","sr":["92,60","90,11"]},
+   {"runda":"2. runda","a":"Jack Drayton|gb-eng","b":"Jeffrey de Graaf|se","wynik":"3-2","sr":["99,12","91,79"]},
+   {"runda":"2. runda","a":"(32) Joe Cullen|gb-eng","b":"Scott Williams|gb-eng","wynik":"0-3","sr":["96,34","93,85"]}
+  ]},
+  {"od":"20:15","mecze":[
+   {"runda":"2. runda","a":"(17) Kevin Doets|nl","b":"Connor Scutt|gb-eng","wynik":"3-1","sr":["100,3","94,03"]},
+   {"runda":"2. runda","a":"Beau Greaves|gb-eng","b":"Gabriel Clemens|de","wynik":"3-2","sr":["97,88","89,59"]},
+   {"runda":"2. runda","a":"(1) Luke Littler|gb-eng","b":"Adam Sevada|us","wynik":"3-0","sr":["96,09","87,84"]},
+   {"runda":"2. runda","a":"(20) Jermaine Wattimena|nl","b":"Ricky Evans|gb-eng","wynik":"3-0","sr":["89,56","88,19"]}
+  ]}
+ ]},
+ {"data":"2026-12-21","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:45","mecze":[
+   {"runda":"2. runda","a":"(29) William O’Connor|ie","b":"Ritchie Edhouse|gb-eng","wynik":"2-3","sr":["95,21","95,48"]},
+   {"runda":"2. runda","a":"(21) Krzysztof Ratajski|pl","b":"Christian Perez|ph","wynik":"3-1","sr":["93,76","84,28"]},
+   {"runda":"2. runda","a":"Adam Gawlas|cz","b":"Charlie Manby|gb-eng","wynik":"3-1","sr":["94,95","94,38"]},
+   {"runda":"2. runda","a":"(24) Rob Cross|gb-eng","b":"Ricardo Pietreczko|de","wynik":"3-0","sr":["98,36","88,47"]}
+  ]},
+  {"od":"20:15","mecze":[
+   {"runda":"2. runda","a":"(12) Martin Schindler|de","b":"Karel Sedlacek|cz","wynik":"3-0","sr":["94,88","94,88"]},
+   {"runda":"2. runda","a":"Joe Hunt|gb-eng","b":"Archie Self|gb-eng","wynik":"2-3","sr":["96,13","96,00"]},
+   {"runda":"2. runda","a":"(4) Luke Humphries|gb-eng","b":"Bradley Brooks|gb-eng","wynik":"3-0","sr":["98,58","90,79"]},
+   {"runda":"2. runda","a":"(9) Nathan Aspinall|gb-eng","b":"Callan Rydz|gb-eng","wynik":"1-3","sr":["97,09","90,96"]}
+  ]}
+ ]},
+ {"data":"2026-12-22","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:45","mecze":[
+   {"runda":"2. runda","a":"(31) Daryl Gurney|gb-nir","b":"Mensur Suljović|at","wynik":"3-2","sr":["96,40","96,33"]},
+   {"runda":"2. runda","a":"(26) Niels Zonneveld|nl","b":"Paolo Nebrida|ph","wynik":"3-2","sr":["88,24","86,58"]},
+   {"runda":"2. runda","a":"(15) Danny Noppert|nl","b":"Justin Hood|gb-eng","wynik":"1-3","sr":["94,35","97,18"]},
+   {"runda":"2. runda","a":"(10) Stephen Bunting|gb-eng","b":"Lukas Wenig|de","wynik":"3-0","sr":["93,19","83,81"]}
+  ]},
+  {"od":"20:15","mecze":[
+   {"runda":"2. runda","a":"(23) Dirk van Duijvenbode|nl","b":"Raymond van Barneveld|nl","wynik":"1-3","sr":["93,54","93,33"]},
+   {"runda":"2. runda","a":"(18) Gary Anderson|gb-sct","b":"Michael Smith|gb-eng","wynik":"3-0","sr":["98,18","89,25"]},
+   {"runda":"2. runda","a":"(2) Gian van Veen|nl","b":"Henry Coates|gb-eng","wynik":"3-0","sr":["103,64","92,78"]},
+   {"runda":"2. runda","a":"(7) Ross Smith|gb-eng","b":"Rob Owen|gb-wls","wynik":"3-1","sr":["102,00","92,35"]}
+  ]}
+ ]},
+ {"data":"2026-12-23","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:45","mecze":[
+   {"runda":"2. runda","a":"(30) Niko Springer|de","b":"Ryuta Arihara|jp","wynik":"3-1","sr":["92,99","88,75"]},
+   {"runda":"2. runda","a":"(27) Ryan Joyce|gb-eng","b":"Nitin Kumar|in","wynik":"3-0","sr":["88,82","78,84"]},
+   {"runda":"2. runda","a":"Raymond Smith|au","b":"Alan Soutar|gb-sct","wynik":"2-3","sr":["88,70","89,35"]},
+   {"runda":"2. runda","a":"(19) Luke Woodhouse|gb-eng","b":"Man Lok Leung|hk","wynik":"2-3","sr":["93,35","92,84"]}
+  ]},
+  {"od":"20:15","mecze":[
+   {"runda":"2. runda","a":"(11) Wessel Nijman|nl","b":"Max Hopp|de","wynik":"0-3","sr":["91,32","100,64"]},
+   {"runda":"2. runda","a":"(14) Ryan Searle|gb-eng","b":"Cam Crabtree|gb-eng","wynik":"1-3","sr":["93,88","91,23"]},
+   {"runda":"2. runda","a":"(6) Michael van Gerwen|nl","b":"Keane Barry|ie","wynik":"3-1","sr":["97,61","99,73"]},
+   {"runda":"2. runda","a":"(22) Damon Heta|au","b":"Dave Chisnall|gb-eng","wynik":"1-3","sr":["87,98","94,96"]}
+  ]}
+ ]},
+ {"data":"2026-12-27","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:45","mecze":[
+   {"runda":"3. runda","a":"Adam Gawlas|cz","b":"(20) Jermaine Wattimena|nl"},
+   {"runda":"3. runda","a":"Cor Dekker|no","b":"(17) Kevin Doets|nl"},
+   {"runda":"3. runda","a":"Callan Rydz|gb-eng","b":"(24) Rob Cross|gb-eng"}
+  ]},
+  {"od":"20:15","mecze":[
+   {"runda":"3. runda","a":"(12) Martin Schindler|de","b":"(21) Krzysztof Ratajski|pl"},
+   {"runda":"3. runda","a":"Beau Greaves|gb-eng","b":"Jack Drayton|gb-eng"},
+   {"runda":"3. runda","a":"(1) Luke Littler|gb-eng","b":"Scott Williams|gb-eng"}
+  ]}
+ ]},
+ {"data":"2026-12-28","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:45","mecze":[
+   {"runda":"3. runda","a":"Alan Soutar|gb-sct","b":"(30) Niko Springer|de"},
+   {"runda":"3. runda","a":"Archie Self|gb-eng","b":"(28) Andrew Gilding|gb-eng"},
+   {"runda":"3. runda","a":"Justin Hood|gb-eng","b":"(18) Gary Anderson|gb-sct"}
+  ]},
+  {"od":"20:15","mecze":[
+   {"runda":"3. runda","a":"(7) Ross Smith|gb-eng","b":"(26) Niels Zonneveld|nl"},
+   {"runda":"3. runda","a":"(4) Luke Humphries|gb-eng","b":"Ritchie Edhouse|gb-eng"},
+   {"runda":"3. runda","a":"(2) Gian van Veen|nl","b":"(31) Daryl Gurney|gb-nir"}
+  ]}
+ ]},
+ {"data":"2026-12-29","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:45","mecze":[
+   {"runda":"3. runda","a":"Cam Crabtree|gb-eng","b":"Man Lok Leung|hk"},
+   {"runda":"3. runda","a":"Max Hopp|de","b":"Dave Chisnall|gb-eng"},
+   {"runda":"3. runda","a":"(10) Stephen Bunting|gb-eng","b":"Raymond van Barneveld|nl"}
+  ]},
+  {"od":"20:15","mecze":[
+   {"runda":"3. runda","a":"(6) Michael van Gerwen|nl","b":"(27) Ryan Joyce|gb-eng"},
+   {"runda":"4. runda","a":"TBA","b":"TBA"},
+   {"runda":"4. runda","a":"TBA","b":"TBA"}
+  ]}
+ ]},
+ {"data":"2026-12-30","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:45","mecze":[
+   {"runda":"4. runda","a":"TBA","b":"TBA"},
+   {"runda":"4. runda","a":"TBA","b":"TBA"},
+   {"runda":"4. runda","a":"TBA","b":"TBA"}
+  ]},
+  {"od":"20:15","mecze":[
+   {"runda":"4. runda","a":"TBA","b":"TBA"},
+   {"runda":"4. runda","a":"TBA","b":"TBA"},
+   {"runda":"4. runda","a":"TBA","b":"TBA"}
+  ]}
+ ]},
+ {"data":"2027-01-01","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:45","mecze":[
+   {"runda":"Ćwierćfinał","a":"TBA","b":"TBA"},
+   {"runda":"Ćwierćfinał","a":"TBA","b":"TBA"}
+  ]},
+  {"od":"20:15","mecze":[
+   {"runda":"Ćwierćfinał","a":"TBA","b":"TBA"},
+   {"runda":"Ćwierćfinał","a":"TBA","b":"TBA"}
+  ]}
+ ]},
+ {"data":"2027-01-02","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"20:45","mecze":[
+   {"runda":"Półfinał","a":"TBA","b":"TBA"},
+   {"runda":"Półfinał","a":"TBA","b":"TBA"}
+  ]}
+ ]},
+ {"data":"2027-01-03","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"21:15","mecze":[
+   {"runda":"FINAŁ","a":"TBA","b":"TBA"}
+  ]}
+ ]}
+],
+"drabinka":[
+ {"nazwa":"1. runda","mecze":[
+  {"kiedy": "11.12, 22:15", "a": "(1) Luke Littler|gb-eng", "b": "Christian Kist|nl", "wynik": "3-0", "sr": ["102,10", "91,75"]},
+  {"kiedy": "12.12, 20:15", "a": "Maik Kuivenhoven|nl", "b": "Adam Sevada|us", "wynik": "2-3", "sr": ["83,49", "87,51"]},
+  {"kiedy": "11.12, 20:15", "a": "(32) Joe Cullen|gb-eng", "b": "Tommy Morris|gb-eng", "wynik": "3-1", "sr": ["96,96", "91,54"]},
+  {"kiedy": "12.12, 13:40", "a": "Scott Williams|gb-eng", "b": "Jeffrey de Zwaan|nl", "wynik": "3-0", "sr": ["93,59", "85,27"]},
+  {"kiedy": "13.12, 16:40", "a": "(16) Chris Dobey|gb-eng", "b": "Cor Dekker|no", "wynik": "2-3", "sr": ["96,58", "91,98"]},
+  {"kiedy": "13.12, 13:40", "a": "Ian White|gb-eng", "b": "Kam Weng Cheng|mo", "wynik": "3-0", "sr": ["96,39", "85,97"]},
+  {"kiedy": "16.12, 15:40", "a": "(17) Kevin Doets|nl", "b": "Dawid Herberg|pl", "wynik": "3-0", "sr": ["84,45", "74,10"]},
+  {"kiedy": "13.12, 14:40", "a": "Connor Scutt|gb-eng", "b": "Carl Wilson|gb-eng", "wynik": "3-1", "sr": ["100,10", "80,76"]},
+  {"kiedy": "12.12, 22:15", "a": "(8) James Wade|gb-eng", "b": "Beau Greaves|gb-eng", "wynik": "0-3", "sr": ["83,34", "94,81"]},
+  {"kiedy": "12.12, 23:15", "a": "Gabriel Clemens|de", "b": "Mal Cuming|au", "wynik": "3-2", "sr": ["89,86", "92,18"]},
+  {"kiedy": "12.12, 14:40", "a": "(25) Cameron Menzies|gb-sct", "b": "Jack Drayton|gb-eng", "wynik": "0-3", "sr": ["88,57", "89,84"]},
+  {"kiedy": "11.12, 23:05", "a": "Jeffrey de Graaf|se", "b": "David Fidler|cz", "wynik": "3-0", "sr": ["94,98", "86,31"]},
+  {"kiedy": "19.12, 22:15", "a": "(9) Nathan Aspinall|gb-eng", "b": "Jimmy van Schie|nl", "wynik": "3-1", "sr": ["104,56", "94,95"]},
+  {"kiedy": "12.12, 15:40", "a": "Callan Rydz|gb-eng", "b": "Kaya Baysal|tr", "wynik": "3-0", "sr": ["93,24", "92,91"]},
+  {"kiedy": "14.12, 21:15", "a": "(24) Rob Cross|gb-eng", "b": "Derek Coulson|gb-wls", "wynik": "3-0", "sr": ["97,11", "89,81"]},
+  {"kiedy": "19.12, 21:15", "a": "Ricardo Pietreczko|de", "b": "Daniel Klose|de", "wynik": "3-0", "sr": ["92,34", "89,43"]},
+  {"kiedy": "16.12, 22:15", "a": "(4) Luke Humphries|gb-eng", "b": "Owen Bates|gb-eng", "wynik": "3-0", "sr": ["96,76", "91,84"]},
+  {"kiedy": "17.12, 20:15", "a": "Bradley Brooks|gb-eng", "b": "Paul Krohne|de", "wynik": "3-2", "sr": ["82,68", "83,13"]},
+  {"kiedy": "18.12, 23:15", "a": "(29) William O’Connor|ie", "b": "Lihao Wen|cn", "wynik": "3-0", "sr": ["95,53", "85,17"]},
+  {"kiedy": "17.12, 14:40", "a": "Ritchie Edhouse|gb-eng", "b": "Darius Labanauskas|lt", "wynik": "3-1", "sr": ["92,25", "88,36"]},
+  {"kiedy": "16.12, 16:40", "a": "(13) Josh Rock|gb-nir", "b": "Adam Gawlas|cz", "wynik": "1-3", "sr": ["86,97", "89,90"]},
+  {"kiedy": "15.12, 21:15", "a": "James Hurrell|gb-eng", "b": "Charlie Manby|gb-eng", "wynik": "2-3", "sr": ["90,50", "90,69"]},
+  {"kiedy": "17.12, 21:15", "a": "(20) Jermaine Wattimena|nl", "b": "Jesus Salate|ar", "wynik": "3-0", "sr": ["91,94", "88,25"]},
+  {"kiedy": "17.12, 23:15", "a": "Ricky Evans|gb-eng", "b": "Darryl Pilgrim|gb-eng", "wynik": "3-0", "sr": ["88,27", "86,10"]},
+  {"kiedy": "15.12, 22:15", "a": "(5) Jonny Clayton|gb-wls", "b": "Joe Hunt|gb-eng", "wynik": "2-3", "sr": ["93,62", "87,45"]},
+  {"kiedy": "15.12, 20:15", "a": "Cristo Reyes|es", "b": "Archie Self|gb-eng", "wynik": "1-3", "sr": ["86,46", "88,31"]},
+  {"kiedy": "13.12, 15:40", "a": "(28) Andrew Gilding|gb-eng", "b": "Lok Yin Lee|hk", "wynik": "3-0", "sr": ["96,58", "84,91"]},
+  {"kiedy": "14.12, 20:15", "a": "Kim Huybrechts|be", "b": "Haruki Muramatsu|jp", "wynik": "0-3", "sr": ["86,03", "92,46"]},
+  {"kiedy": "18.12, 16:40", "a": "(12) Martin Schindler|de", "b": "Mario Vandenbogaerde|be", "wynik": "3-1", "sr": ["95,98", "86,41"]},
+  {"kiedy": "16.12, 20:15", "a": "Karel Sedlacek|cz", "b": "David Munyua|ke", "wynik": "3-0", "sr": ["80,93", "76,27"]},
+  {"kiedy": "19.12, 15:40", "a": "(21) Krzysztof Ratajski|pl", "b": "Jim Long|ca", "wynik": "3-0", "sr": ["97,48", "88,33"]},
+  {"kiedy": "16.12, 13:40", "a": "Sebastian Białecki|pl", "b": "Christian Perez|ph", "wynik": "1-3", "sr": ["89,70", "93,10"]},
+  {"kiedy": "13.12, 22:15", "a": "(2) Gian van Veen|nl", "b": "Fred Krueger|us", "wynik": "3-0", "sr": ["100,95", "78,02"]},
+  {"kiedy": "18.12, 15:40", "a": "Peter Wright|gb-sct", "b": "Henry Coates|gb-eng", "wynik": "1-3", "sr": ["89,00", "99,17"]},
+  {"kiedy": "15.12, 14:40", "a": "(31) Daryl Gurney|gb-nir", "b": "Andras Borbely|hu", "wynik": "3-0", "sr": ["88,41", "82,90"]},
+  {"kiedy": "17.12, 13:40", "a": "Mensur Suljović|at", "b": "Stef Kosters|nl", "wynik": "3-0", "sr": ["88,20", "81,74"]},
+  {"kiedy": "19.12, 16:40", "a": "(15) Danny Noppert|nl", "b": "Brayden Hall|ca", "wynik": "3-2", "sr": ["93,19", "83,69"]},
+  {"kiedy": "15.12, 13:40", "a": "Justin Hood|gb-eng", "b": "Daniel Larsson|se", "wynik": "3-1", "sr": ["93,60", "86,80"]},
+  {"kiedy": "13.12, 23:15", "a": "(18) Gary Anderson|gb-sct", "b": "Jurjen van der Velde|nl", "wynik": "3-0", "sr": ["93,94", "77,89"]},
+  {"kiedy": "14.12, 23:15", "a": "Michael Smith|gb-eng", "b": "Brody Klinge|au", "wynik": "3-0", "sr": ["105,98", "89,93"]},
+  {"kiedy": "14.12, 22:15", "a": "(7) Ross Smith|gb-eng", "b": "Rusty-Jake Rodriguez|at", "wynik": "3-1", "sr": ["99,47", "90,57"]},
+  {"kiedy": "16.12, 14:40", "a": "Rob Owen|gb-wls", "b": "David Cameron|ca", "wynik": "3-0", "sr": ["104,01", "92,53"]},
+  {"kiedy": "12.12, 21:15", "a": "(26) Niels Zonneveld|nl", "b": "Gary Mawson|us", "wynik": "3-0", "sr": ["97,73", "86,42"]},
+  {"kiedy": "13.12, 20:15", "a": "Madars Razma|lv", "b": "Paolo Nebrida|ph", "wynik": "1-3", "sr": ["85,23", "87,22"]},
+  {"kiedy": "17.12, 16:40", "a": "(10) Stephen Bunting|gb-eng", "b": "Motomu Sakai|jp", "wynik": "3-0", "sr": ["86,20", "82,87"]},
+  {"kiedy": "13.12, 21:15", "a": "Lukas Wenig|de", "b": "Vicky Pruim|se", "wynik": "3-0", "sr": ["82,42", "75,31"]},
+  {"kiedy": "17.12, 15:40", "a": "(23) Dirk van Duijvenbode|nl", "b": "Rudie van Staden|za", "wynik": "3-1", "sr": ["88,92", "88,83"]},
+  {"kiedy": "16.12, 21:15", "a": "Raymond van Barneveld|nl", "b": "Gemma Hayter|gb-eng", "wynik": "3-1", "sr": ["84,73", "72,82"]},
+  {"kiedy": "17.12, 22:15", "a": "(3) Gerwyn Price|gb-wls", "b": "Raymond Smith|au", "wynik": "2-3", "sr": ["90,11", "92,52"]},
+  {"kiedy": "15.12, 15:40", "a": "Alan Soutar|gb-sct", "b": "Alexander Merkx|nl", "wynik": "3-0", "sr": ["96,69", "89,03"]},
+  {"kiedy": "16.12, 23:15", "a": "(30) Niko Springer|de", "b": "Tom Bissell|gb-eng", "wynik": "3-2", "sr": ["91,25", "84,55"]},
+  {"kiedy": "18.12, 13:40", "a": "Brendan Dolan|ie", "b": "Ryuta Arihara|jp", "wynik": "2-3", "sr": ["91,28", "90,99"]},
+  {"kiedy": "15.12, 16:40", "a": "(14) Ryan Searle|gb-eng", "b": "Tom Sykes|gb-eng", "wynik": "3-2", "sr": ["95,96", "100,30"]},
+  {"kiedy": "18.12, 20:15", "a": "Mickey Mansell|ie", "b": "Cam Crabtree|gb-eng", "wynik": "0-3", "sr": ["84,27", "86,80"]},
+  {"kiedy": "19.12, 23:15", "a": "(19) Luke Woodhouse|gb-eng", "b": "Ben Robb|nz", "wynik": "3-1", "sr": ["97,54", "85,96"]},
+  {"kiedy": "19.12, 13:40", "a": "Richard Veenstra|nl", "b": "Man Lok Leung|hk", "wynik": "0-3", "sr": ["86,48", "90,23"]},
+  {"kiedy": "18.12, 22:15", "a": "(6) Michael van Gerwen|nl", "b": "Jose Marques|pt", "wynik": "3-0", "sr": ["96,19", "93,96"]},
+  {"kiedy": "18.12, 21:15", "a": "Keane Barry|ie", "b": "Fallon Sherrock|gb-eng", "wynik": "3-1", "sr": ["94,46", "85,28"]},
+  {"kiedy": "18.12, 14:40", "a": "(27) Ryan Joyce|gb-eng", "b": "Leon Weber|de", "wynik": "3-2", "sr": ["89,49", "81,87"]},
+  {"kiedy": "19.12, 20:15", "a": "Mike de Decker|be", "b": "Nitin Kumar|in", "wynik": "2-3", "sr": ["84,54", "85,88"]},
+  {"kiedy": "12.12, 16:40", "a": "(11) Wessel Nijman|nl", "b": "Jamai van den Herik|nl", "wynik": "3-2", "sr": ["95,55", "93,05"]},
+  {"kiedy": "11.12, 21:15", "a": "Max Hopp|de", "b": "Greg Ritchie|gb-sct", "wynik": "3-2", "sr": ["97,73", "93,94"]},
+  {"kiedy": "15.12, 23:15", "a": "(22) Damon Heta|au", "b": "Anton Oestlund|se", "wynik": "3-2", "sr": ["92,09", "86,92"]},
+  {"kiedy": "19.12, 14:40", "a": "Dave Chisnall|gb-eng", "b": "Lisa Ashton|gb-eng", "wynik": "3-0", "sr": ["88,32", "80,43"]}
+ ]},
+ {"nazwa":"2. runda","mecze":[
+  {"kiedy": "20.12, 22:15", "a": "(1) Luke Littler|gb-eng", "b": "Adam Sevada|us", "wynik": "3-0", "sr": ["96,09", "87,84"]},
+  {"kiedy": "20.12, 16:45", "a": "(32) Joe Cullen|gb-eng", "b": "Scott Williams|gb-eng", "wynik": "0-3", "sr": ["96,34", "93,85"]},
+  {"kiedy": "20.12, 13:45", "a": "Cor Dekker|no", "b": "Ian White|gb-eng", "wynik": "3-1", "sr": ["88,08", "88,76"]},
+  {"kiedy": "20.12, 20:15", "a": "(17) Kevin Doets|nl", "b": "Connor Scutt|gb-eng", "wynik": "3-1", "sr": ["100,30", "94,03"]},
+  {"kiedy": "20.12, 21:15", "a": "Beau Greaves|gb-eng", "b": "Gabriel Clemens|de", "wynik": "3-2", "sr": ["97,88", "89,59"]},
+  {"kiedy": "20.12, 15:45", "a": "Jack Drayton|gb-eng", "b": "Jeffrey de Graaf|se", "wynik": "3-2", "sr": ["99,12", "91,79"]},
+  {"kiedy": "21.12, 23:15", "a": "(9) Nathan Aspinall|gb-eng", "b": "Callan Rydz|gb-eng", "wynik": "1-3", "sr": ["97,09", "90,96"]},
+  {"kiedy": "21.12, 16:45", "a": "(24) Rob Cross|gb-eng", "b": "Ricardo Pietreczko|de", "wynik": "3-0", "sr": ["98,36", "88,47"]},
+  {"kiedy": "21.12, 22:15", "a": "(4) Luke Humphries|gb-eng", "b": "Bradley Brooks|gb-eng", "wynik": "3-0", "sr": ["98,58", "90,79"]},
+  {"kiedy": "21.12, 13:45", "a": "(29) William O’Connor|ie", "b": "Ritchie Edhouse|gb-eng", "wynik": "2-3", "sr": ["95,21", "95,48"]},
+  {"kiedy": "21.12, 15:45", "a": "Adam Gawlas|cz", "b": "Charlie Manby|gb-eng", "wynik": "3-1", "sr": ["94,95", "94,38"]},
+  {"kiedy": "20.12, 23:15", "a": "(20) Jermaine Wattimena|nl", "b": "Ricky Evans|gb-eng", "wynik": "3-0", "sr": ["89,56", "88,19"]},
+  {"kiedy": "21.12, 21:15", "a": "Joe Hunt|gb-eng", "b": "Archie Self|gb-eng", "wynik": "2-3", "sr": ["96,13", "96,00"]},
+  {"kiedy": "20.12, 14:45", "a": "(28) Andrew Gilding|gb-eng", "b": "Haruki Muramatsu|jp", "wynik": "3-1", "sr": ["92,60", "90,11"]},
+  {"kiedy": "21.12, 20:15", "a": "(12) Martin Schindler|de", "b": "Karel Sedlacek|cz", "wynik": "3-0", "sr": ["94,88", "94,88"]},
+  {"kiedy": "21.12, 14:45", "a": "(21) Krzysztof Ratajski|pl", "b": "Christian Perez|ph", "wynik": "3-1", "sr": ["93,76", "84,28"]},
+  {"kiedy": "22.12, 22:15", "a": "(2) Gian van Veen|nl", "b": "Henry Coates|gb-eng", "wynik": "3-0", "sr": ["103,64", "92,78"]},
+  {"kiedy": "22.12, 13:45", "a": "(31) Daryl Gurney|gb-nir", "b": "Mensur Suljović|at", "wynik": "3-2", "sr": ["96,40", "96,33"]},
+  {"kiedy": "22.12, 15:45", "a": "(15) Danny Noppert|nl", "b": "Justin Hood|gb-eng", "wynik": "1-3", "sr": ["94,35", "97,18"]},
+  {"kiedy": "22.12, 21:15", "a": "(18) Gary Anderson|gb-sct", "b": "Michael Smith|gb-eng", "wynik": "3-0", "sr": ["98,18", "89,25"]},
+  {"kiedy": "22.12, 23:15", "a": "(7) Ross Smith|gb-eng", "b": "Rob Owen|gb-wls", "wynik": "3-1", "sr": ["102,00", "92,35"]},
+  {"kiedy": "22.12, 14:45", "a": "(26) Niels Zonneveld|nl", "b": "Paolo Nebrida|ph", "wynik": "3-2", "sr": ["88,24", "86,58"]},
+  {"kiedy": "22.12, 16:45", "a": "(10) Stephen Bunting|gb-eng", "b": "Lukas Wenig|de", "wynik": "3-0", "sr": ["93,19", "83,81"]},
+  {"kiedy": "22.12, 20:15", "a": "(23) Dirk van Duijvenbode|nl", "b": "Raymond van Barneveld|nl", "wynik": "1-3", "sr": ["93,54", "93,33"]},
+  {"kiedy": "23.12, 15:45", "a": "Raymond Smith|au", "b": "Alan Soutar|gb-sct", "wynik": "2-3", "sr": ["88,70", "89,35"]},
+  {"kiedy": "23.12, 13:45", "a": "(30) Niko Springer|de", "b": "Ryuta Arihara|jp", "wynik": "3-1", "sr": ["92,99", "88,75"]},
+  {"kiedy": "23.12, 21:15", "a": "(14) Ryan Searle|gb-eng", "b": "Cam Crabtree|gb-eng", "wynik": "1-3", "sr": ["93,88", "91,23"]},
+  {"kiedy": "23.12, 16:45", "a": "(19) Luke Woodhouse|gb-eng", "b": "Man Lok Leung|hk", "wynik": "2-3", "sr": ["93,35", "92,84"]},
+  {"kiedy": "23.12, 22:15", "a": "(6) Michael van Gerwen|nl", "b": "Keane Barry|ie", "wynik": "3-1", "sr": ["97,61", "99,73"]},
+  {"kiedy": "23.12, 14:45", "a": "(27) Ryan Joyce|gb-eng", "b": "Nitin Kumar|in", "wynik": "3-0", "sr": ["88,82", "78,84"]},
+  {"kiedy": "23.12, 20:15", "a": "(11) Wessel Nijman|nl", "b": "Max Hopp|de", "wynik": "0-3", "sr": ["91,32", "100,64"]},
+  {"kiedy": "23.12, 23:15", "a": "(22) Damon Heta|au", "b": "Dave Chisnall|gb-eng", "wynik": "1-3", "sr": ["87,98", "94,96"]}
+ ]},
+ {"nazwa":"3. runda","mecze":[
+  {"kiedy": "27.12, 22:45", "a": "(1) Luke Littler|gb-eng", "b": "Scott Williams|gb-eng"},
+  {"kiedy": "27.12, 15:00", "a": "Cor Dekker|no", "b": "(17) Kevin Doets|nl"},
+  {"kiedy": "27.12, 21:30", "a": "Beau Greaves|gb-eng", "b": "Jack Drayton|gb-eng"},
+  {"kiedy": "27.12, 16:15", "a": "Callan Rydz|gb-eng", "b": "(24) Rob Cross|gb-eng"},
+  {"kiedy": "28.12, 21:30", "a": "(4) Luke Humphries|gb-eng", "b": "Ritchie Edhouse|gb-eng"},
+  {"kiedy": "27.12, 13:45", "a": "Adam Gawlas|cz", "b": "(20) Jermaine Wattimena|nl"},
+  {"kiedy": "28.12, 15:00", "a": "Archie Self|gb-eng", "b": "(28) Andrew Gilding|gb-eng"},
+  {"kiedy": "27.12, 20:15", "a": "(12) Martin Schindler|de", "b": "(21) Krzysztof Ratajski|pl"},
+  {"kiedy": "28.12, 22:45", "a": "(2) Gian van Veen|nl", "b": "(31) Daryl Gurney|gb-nir"},
+  {"kiedy": "28.12, 16:15", "a": "Justin Hood|gb-eng", "b": "(18) Gary Anderson|gb-sct"},
+  {"kiedy": "28.12, 20:15", "a": "(7) Ross Smith|gb-eng", "b": "(26) Niels Zonneveld|nl"},
+  {"kiedy": "29.12, 16:15", "a": "(10) Stephen Bunting|gb-eng", "b": "Raymond van Barneveld|nl"},
+  {"kiedy": "28.12, 13:45", "a": "Alan Soutar|gb-sct", "b": "(30) Niko Springer|de"},
+  {"kiedy": "29.12, 13:45", "a": "Cam Crabtree|gb-eng", "b": "Man Lok Leung|hk"},
+  {"kiedy": "29.12, 20:15", "a": "(6) Michael van Gerwen|nl", "b": "(27) Ryan Joyce|gb-eng"},
+  {"kiedy": "29.12, 15:00", "a": "Max Hopp|de", "b": "Dave Chisnall|gb-eng"}
+ ]},
+ {"nazwa":"4. runda","mecze":[
+  {"kiedy": "", "a": "", "b": ""},
+  {"kiedy": "", "a": "", "b": ""},
+  {"kiedy": "", "a": "", "b": ""},
+  {"kiedy": "", "a": "", "b": ""},
+  {"kiedy": "", "a": "", "b": ""},
+  {"kiedy": "", "a": "", "b": ""},
+  {"kiedy": "", "a": "", "b": ""},
+  {"kiedy": "", "a": "", "b": ""}
+ ]},
+ {"nazwa":"Ćwierćfinał","mecze":[
+  {"kiedy": "", "a": "", "b": ""},
+  {"kiedy": "", "a": "", "b": ""},
+  {"kiedy": "", "a": "", "b": ""},
+  {"kiedy": "", "a": "", "b": ""}
+ ]},
+ {"nazwa":"Półfinał","mecze":[
+  {"kiedy": "", "a": "", "b": ""},
+  {"kiedy": "", "a": "", "b": ""}
+ ]},
+ {"nazwa":"Finał","mecze":[
+  {"kiedy": "", "a": "", "b": ""}
+ ]}
+]};
+
+var LS="lnd-panel-v1", LSU="lnd-panel-ustawienia-v1";
+var M={dni:[]}, sel=0, zaw={}, tPod=null;
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ---------- flagi (te same co w widżecie) ---------- */
+var FL_INNE={
+  "gb-eng":"https://emoji.discourse-cdn.com/twitter/england.png?v=12",
+  "gb-sct":"https://emoji.discourse-cdn.com/twitter/scotland.png?v=12",
+  "gb-wls":"https://emoji.discourse-cdn.com/twitter/wales.png?v=12",
+  "gb-nir":"https://laczynasdart.pl/wp-content/uploads/2024/02/ilrflag3.png",
+  "mo":"https://s.w.org/images/core/emoji/15.1.0/svg/1f1f2-1f1f4.svg","ar":"https://s.w.org/images/core/emoji/15.1.0/svg/1f1e6-1f1f7.svg"};
+function flagaUrl(k){
+  k=String(k||"").toLowerCase().trim(); if(!k) return "";
+  if(FL_INNE[k]) return FL_INNE[k];
+  if(!/^[a-z]{2}$/.test(k)) return "";
+  var h=function(c){return (0x1F1E6+c.charCodeAt(0)-97).toString(16)};
+  return "https://s.w.org/images/core/emoji/15.0.3/svg/"+h(k[0])+"-"+h(k[1])+".svg";
+}
+
+/* ---------- model ---------- */
+function parseP(t){if(t&&typeof t==="object")return {n:String(t.n||"").trim(),k:String(t.k||"").trim()};var p=String(t||"").split("|");return {n:p[0].trim(),k:(p[1]||"").trim()}}
+function parseMecz(x,def){
+  if(typeof x==="string"){
+    var l=x,r="",w="",i=l.lastIndexOf(" # ");
+    if(i>0){r=l.slice(i+3).trim();l=l.slice(0,i)}
+    i=l.lastIndexOf(" = "); if(i>0){w=l.slice(i+3).trim();l=l.slice(0,i)}
+    var p=l.split(" - ");
+    return {runda:r||def||"",a:parseP(p[0]),b:parseP(p[1]),wynik:w,sr:["",""],link:""};
+  }
+  var sr=x.sr&&x.sr.length===2?[String(x.sr[0]),String(x.sr[1])]:["",""];
+  return {runda:x.runda||def||"",a:parseP(x.a),b:parseP(x.b),wynik:x.wynik||"",sr:sr,link:String(x.link||"").trim()};
+}
+var NAZWY_R=["1. runda","2. runda","3. runda","4. runda","Ćwierćfinał","Półfinał","Finał"], LICZBA_R=[64,32,16,8,4,2,1];
+function pustyMeczDr(){return {kiedy:"",a:{n:"",k:""},b:{n:"",k:""},wynik:"",sr:["",""],link:""}}
+function normDrab(arr){
+  var dom=!Array.isArray(arr); /* brak sekcji "drabinka" w danych -> pusty szkielet 7 rund; gdy jest, bierzemy ją taką, jaka jest */
+  var out=dom?NAZWY_R.map(function(nz){return {nazwa:nz,mecze:[]}}):[];
+  if(!dom) arr.forEach(function(R,r){ if(!R) return;
+    var o={nazwa:String(R.nazwa||("Runda "+(r+1))),mecze:[]};
+    (R.mecze||[]).forEach(function(x){var m=parseMecz(x,""); delete m.runda; m.kiedy=x.kiedy||""; o.mecze.push(m)});
+    out.push(o)});
+  if(dom) out.forEach(function(R,r){while(R.mecze.length<LICZBA_R[r]) R.mecze.push(pustyMeczDr())});
+  return out;
+}
+function normalizuj(j){
+  var arr=Array.isArray(j)?j:(j&&j.dni)||[];
+  return {drab:normDrab(j&&!Array.isArray(j)?(j.drabinka||j.drab):undefined),dni:arr.map(function(d){return {data:d.data||"",turniej:d.turniej||"",tv:d.tv||"",
+    sesje:(d.sesje||[]).map(function(s){return {od:s.od||"",tv:s.tv||"",
+      mecze:(s.mecze||[]).map(function(m){return parseMecz(m,s.runda)})}})}})};
+}
+function jakoTekst(z){return z.n+(z.k?"|"+z.k:"")}
+function plain(){
+  var dni=M.dni.slice().sort(function(a,b){return a.data<b.data?-1:a.data>b.data?1:0});
+  return dni.map(function(d){return {data:d.data,turniej:d.turniej,tv:d.tv,sesje:d.sesje.map(function(s){
+    var o={od:s.od}; if(s.tv) o.tv=s.tv;
+    o.mecze=s.mecze.map(function(m){
+      var x={runda:m.runda,a:jakoTekst(m.a),b:jakoTekst(m.b)};
+      if(m.wynik) x.wynik=m.wynik;
+      if(m.sr[0]!==""&&m.sr[1]!=="") x.sr=[m.sr[0],m.sr[1]];
+      if(m.link) x.link=m.link;
+      return x});
+    return o})}});
+}
+function plainDrab(){
+  return M.drab.map(function(R){return {nazwa:R.nazwa,mecze:R.mecze.map(function(m){
+    var x={kiedy:m.kiedy||"",a:jakoTekst(m.a),b:jakoTekst(m.b)};
+    if(m.wynik) x.wynik=m.wynik;
+    if(m.sr[0]!==""&&m.sr[1]!=="") x.sr=[m.sr[0],m.sr[1]];
+    if(m.link) x.link=m.link;
+    return x})}});
+}
+function toJSON(){
+  var q=JSON.stringify, d=plain(), out=['{"dni":['];
+  d.forEach(function(x,i){
+    out.push(' {"data":'+q(x.data)+',"turniej":'+q(x.turniej)+',"tv":'+q(x.tv)+',"sesje":[');
+    x.sesje.forEach(function(s,j){
+      out.push('  {"od":'+q(s.od)+(s.tv?',"tv":'+q(s.tv):'')+',"mecze":[');
+      s.mecze.forEach(function(m,k){out.push('   '+q(m)+(k<s.mecze.length-1?',':''))});
+      out.push('  ]}'+(j<x.sesje.length-1?',':''));
+    });
+    out.push(' ]}'+(i<d.length-1?',':''));
+  });
+  out.push('],'); out.push('"drabinka":[');
+  var db=plainDrab();
+  db.forEach(function(R,i){
+    out.push(' {"nazwa":'+q(R.nazwa)+',"mecze":[');
+    R.mecze.forEach(function(m,k){out.push('  '+q(m)+(k<R.mecze.length-1?',':''))});
+    out.push(' ]}'+(i<db.length-1?',':''));
+  });
+  out.push(']}'); return out.join("\n")+"\n";
+}
+function zapisz(){try{localStorage.setItem(LS,JSON.stringify(M))}catch(e){}}
+
+/* ---------- walidacja ---------- */
+function sprawdz(){
+  var bl=[],daty={};
+  M.dni.forEach(function(d,i){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d.data)) bl.push("Dzień nr "+(i+1)+": brak poprawnej daty.");
+    if(daty[d.data]) bl.push("Data "+d.data+" występuje dwa razy.");
+    daty[d.data]=1;
+    d.sesje.forEach(function(s,j){
+      if(!/^\d{1,2}:\d{2}$/.test(s.od)) bl.push(d.data+", sesja "+(j+1)+": brak godziny („od”).");
+      s.mecze.forEach(function(m,k){
+        if(!m.a.n||!m.b.n) bl.push(d.data+", sesja "+(j+1)+", mecz "+(k+1)+": brak nazwiska.");
+        if((m.sr[0]===""||m.sr[1]==="")&&(m.sr[0]!==""||m.sr[1]!=="")) bl.push(d.data+", sesja "+(j+1)+", mecz "+(k+1)+": wpisz obie średnie albo żadnej.");
+        if(m.link&&!/^https?:\/\/\S+$/i.test(m.link)) bl.push(d.data+", sesja "+(j+1)+", mecz "+(k+1)+": link musi zaczynać się od http:// lub https://.");
+      });
+    });
+  });
+  M.drab.forEach(function(R){R.mecze.forEach(function(m,k){ if(m.link&&!/^https?:\/\/\S+$/i.test(m.link)) bl.push(R.nazwa+", mecz "+(k+1)+": link musi zaczynać się od http:// lub https://.") })});
+  return bl;
+}
+
+/* ---------- status ---------- */
+function status(txt,kl){var s=$("#status");s.className=kl;s.textContent=txt;if(kl==="ok")setTimeout(function(){if(s.textContent===txt)s.className=""},6000)}
+
+/* ---------- rysowanie edytora ---------- */
+function bazaWiedzy(){
+  zaw={}; var kody={},rundy={};
+  M.dni.forEach(function(d){d.sesje.forEach(function(s){s.mecze.forEach(function(m){
+    [m.a,m.b].forEach(function(z){if(z.n&&z.k){zaw[z.n]=z.k; zaw[z.n.replace(/^\(\d+\)\s*/,"")]=z.k}; if(z.k)kody[z.k]=1});
+    if(m.runda)rundy[m.runda]=1})})});
+  M.drab.forEach(function(R){R.mecze.forEach(function(m){[m.a,m.b].forEach(function(z){if(z.n&&z.k){zaw[z.n]=z.k;zaw[z.n.replace(/^\(\d+\)\s*/,"")]=z.k}; if(z.k)kody[z.k]=1})})});
+  "pl nl de be us ca au at cz se no ph jp hk cn in tr dk fi ie it es fr hu lt lv ch ru za nz sg kr gb-eng gb-sct gb-wls gb-nir".split(" ").forEach(function(k){kody[k]=1});
+  $("#dl-zaw").innerHTML=Object.keys(zaw).map(function(n){return '<option value="'+esc(n)+'">'}).join("");
+  $("#dl-flagi").innerHTML=Object.keys(kody).sort().map(function(n){return '<option value="'+esc(n)+'">'}).join("");
+  if(M.drab.length) M.drab.forEach(function(R){rundy[R.nazwa]=1}); else ["1. runda","2. runda","3. runda","Ćwierćfinał","Półfinał","Finał"].forEach(function(r){rundy[r]=1});
+  $("#dl-rundy").innerHTML=Object.keys(rundy).map(function(n){return '<option value="'+esc(n)+'">'}).join("");
+}
+function liczMeczy(d){return d.sesje.reduce(function(a,s){return a+s.mecze.length},0)}
+function opcjeDni(){
+  $("#dzien").innerHTML=M.dni.map(function(d,i){
+    return '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(d.data||"(brak daty)")+' · '+liczMeczy(d)+' mecz.</option>'}).join("");
+}
+function pole(lvl,f,val,att){return 'data-lvl="'+lvl+'" data-f="'+f+'" value="'+esc(val)+'" '+(att||'')}
+function wierszMeczu(s,j,m,k,n){
+  var base='data-s="'+j+'" data-m="'+k+'" ';
+  function fl(z,id){var u=flagaUrl(z.k);return '<span class="fl" data-fl="'+id+'">'+(u?'<img src="'+u+'" alt="">':'')+'</span>'}
+  return '<div class="m" data-mm="'+j+'.'+k+'"><span class="nr">'+(k+1)+'.</span>'
+   +'<input class="lk" '+base+pole("m","link",m.link,'placeholder="link" title="Link: przed wynikiem ikona „i” (INFO), po wpisaniu wyniku ikona statystyk"')+'>'
+   +'<input class="r" list="dl-rundy" '+base+pole("m","runda",m.runda,'placeholder="runda"')+'>'
+   +'<input class="n" list="dl-zaw" '+base+pole("m","a.n",m.a.n,'placeholder="Zawodnik 1"')+'>'
+   +'<input class="k" list="dl-flagi" '+base+pole("m","a.k",m.a.k,'placeholder="flaga"')+'>'+fl(m.a,'a')
+   +'<span class="vs">–</span>'
+   +'<input class="n" list="dl-zaw" '+base+pole("m","b.n",m.b.n,'placeholder="Zawodnik 2"')+'>'
+   +'<input class="k" list="dl-flagi" '+base+pole("m","b.k",m.b.k,'placeholder="flaga"')+'>'+fl(m.b,'b')
+   +'<input class="w" '+base+pole("m","wynik",m.wynik,'placeholder="3-0" title="Wynik"')+'>'
+   +'<input class="sr" '+base+pole("m","sr0",m.sr[0],'placeholder="śr. 1" title="Średnia zawodnika 1"')+'>'
+   +'<input class="sr" '+base+pole("m","sr1",m.sr[1],'placeholder="śr. 2" title="Średnia zawodnika 2"')+'>'
+   +'<span class="akc"><button class="mala" data-act="m-gora" '+base+'title="Wyżej">↑</button><button class="mala" data-act="m-dol" '+base+'title="Niżej">↓</button><button class="mala niebezp" data-act="m-usun" '+base+'title="Usuń mecz">✕</button></span></div>';
+}
+function rysuj(fokus){
+  bazaWiedzy(); opcjeDni();
+  var d=M.dni[sel], e=$("#edytor");
+  if(!d){e.innerHTML='<div class="pusto">Brak dni. Kliknij „+ Dzień”.</div>';return podglad()}
+  var h='<div class="dzien-pola">'
+    +'<label>Data<input type="date" '+pole("d","data",d.data)+'></label>'
+    +'<label>Turniej<input '+pole("d","turniej",d.turniej,'placeholder="MŚ PDC"')+'></label>'
+    +'<label>Kanał TV (cały dzień)<input '+pole("d","tv",d.tv,'placeholder="CANAL+ Sport 5"')+'></label></div>';
+  d.sesje.forEach(function(s,j){
+    h+='<div class="sesja"><div class="sesja-gl"><div class="sesja-pola" style="display:flex;gap:10px;flex-wrap:wrap">'
+      +'<label>Sesja od<input type="time" data-s="'+j+'" '+pole("s","od",s.od)+'></label>'
+      +'<label>Własny kanał TV (opcjonalnie)<input data-s="'+j+'" '+pole("s","tv",s.tv,'placeholder="jak w całym dniu"')+'></label></div><span class="sp"></span>'
+      +'<button class="mala" data-act="s-gora" data-s="'+j+'">↑</button><button class="mala" data-act="s-dol" data-s="'+j+'">↓</button>'
+      +'<button class="mala niebezp" data-act="s-usun" data-s="'+j+'">Usuń sesję</button></div><div class="mecze">';
+    s.mecze.forEach(function(m,k){h+=wierszMeczu(s,j,m,k)});
+    if(!s.mecze.length) h+='<div class="pusto">Brak meczów w tej sesji.</div>';
+    h+='<button data-act="m-dodaj" data-s="'+j+'">+ Mecz</button></div></div>';
+  });
+  h+='<p><button data-act="s-dodaj" class="glowny">+ Sesja</button></p>';
+  e.innerHTML=h;
+  if(fokus){var el=e.querySelector('[data-mm="'+fokus+'"] input.n'); if(el)el.focus()}
+  podglad();
+}
+
+/* ---------- podgląd ---------- */
+function podglad(){
+  clearTimeout(tPod);
+  tPod=setTimeout(function(){
+    var f=$("#pod"), d=M.dni[sel];
+    try{f.contentWindow.postMessage({lndPodglad:plain(),lndDrabinka:plainDrab(),lndWidok:widokPod,lndRunda:widokPod==="drabinka"?drR:null,dzien:d?d.data:""},"*")}catch(e){}
+  },120);
+}
+window.addEventListener("message",function(e){
+  var f=$("#pod");
+  if(e.source===f.contentWindow&&e.data&&e.data.lndWidget==="mecze"){
+    f.style.height=e.data.height+"px";
+    $("#pod-info").textContent=e.data.wersja>=2?"Podgląd używa pliku „"+U.widzet+"” z tego samego folderu co panel.":"⚠ Podgląd używa STAREJ wersji pliku „"+U.widzet+"” (bez drabinki). Wgraj nowy index.html do tego samego folderu co panel i odśwież stronę (Ctrl+F5).";
+  }
+});
+
+/* ---------- zdarzenia edytora ---------- */
+function ustaw(el){
+  var d=M.dni[sel], lvl=el.dataset.lvl, f=el.dataset.f, v=el.value;
+  if(lvl==="d"){d[f]=v; if(f==="data")opcjeDni()}
+  else{
+    var s=d.sesje[+el.dataset.s];
+    if(lvl==="s") s[f]=v;
+    else{
+      var m=s.mecze[+el.dataset.m];
+      if(f==="a.n")m.a.n=v; else if(f==="a.k")m.a.k=v; else if(f==="b.n")m.b.n=v; else if(f==="b.k")m.b.k=v;
+      else if(f==="sr0")m.sr[0]=v; else if(f==="sr1")m.sr[1]=v; else m[f]=v;
+    }
+  }
+}
+$("#edytor").addEventListener("input",function(e){
+  var el=e.target; if(!el.dataset||!el.dataset.f) return;
+  ustaw(el); zapisz(); podglad();
+  if(/\.k$/.test(el.dataset.f)){ /* odśwież miniaturę flagi */
+    var w=el.closest(".m").querySelector('[data-fl="'+el.dataset.f[0]+'"]'), u=flagaUrl(el.value);
+    w.innerHTML=u?'<img src="'+u+'" alt="">':'';
+  }
+});
+$("#edytor").addEventListener("change",function(e){
+  var el=e.target, f=el.dataset&&el.dataset.f;
+  if(f==="a.n"||f==="b.n"){ /* podpowiedz flagę ze znanych zawodników */
+    var k=zaw[el.value]||zaw[el.value.replace(/^\(\d+\)\s*/,"")];
+    var kEl=el.closest(".m").querySelector('[data-f="'+f[0]+'.k"]');
+    if(k&&kEl&&!kEl.value){kEl.value=k;kEl.dispatchEvent(new Event("input",{bubbles:true}))}
+  }
+});
+function przesun(arr,i,o){var j=i+o; if(j<0||j>=arr.length)return false; var t=arr[i];arr[i]=arr[j];arr[j]=t;return true}
+$("#edytor").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-act]"); if(!b) return;
+  var d=M.dni[sel], a=b.dataset.act, j=+b.dataset.s, k=+b.dataset.m, s=d.sesje[j], fok=null;
+  if(a==="m-dodaj"){
+    var ost=s.mecze[s.mecze.length-1];
+    s.mecze.push({runda:ost?ost.runda:"1. runda",a:{n:"",k:""},b:{n:"",k:""},wynik:"",sr:["",""],link:""}); fok=j+"."+(s.mecze.length-1);
+  } else if(a==="m-usun"){ s.mecze.splice(k,1) }
+  else if(a==="m-gora"){ przesun(s.mecze,k,-1) } else if(a==="m-dol"){ przesun(s.mecze,k,1) }
+  else if(a==="s-dodaj"){ d.sesje.push({od:"20:15",tv:"",mecze:[]}) }
+  else if(a==="s-usun"){ if(!confirm("Usunąć całą sesję razem z meczami?")) return; d.sesje.splice(j,1) }
+  else if(a==="s-gora"){ przesun(d.sesje,j,-1) } else if(a==="s-dol"){ przesun(d.sesje,j,1) }
+  zapisz(); rysuj(fok);
+});
+$("#dzien").addEventListener("change",function(){sel=+this.value;rysuj()});
+function dodajDniISO(iso,n){return new Date(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10)+n)).toISOString().slice(0,10)}
+$("#b-dzien-dodaj").onclick=function(){
+  var o=M.dni[M.dni.length-1];
+  M.dni.push({data:o&&/^\d{4}-/.test(o.data)?dodajDniISO(o.data,1):"",turniej:o?o.turniej:"",tv:o?o.tv:"",sesje:[{od:"20:15",tv:"",mecze:[]}]});
+  sel=M.dni.length-1; zapisz(); rysuj();
+};
+$("#b-dzien-usun").onclick=function(){
+  var d=M.dni[sel]; if(!d) return;
+  if(!confirm("Usunąć dzień "+d.data+" razem ze wszystkimi meczami?")) return;
+  M.dni.splice(sel,1); sel=Math.max(0,Math.min(sel,M.dni.length-1)); zapisz(); rysuj();
+};
+
+/* ---------- ustawienia ---------- */
+var U={repo:"dnl32ddll/m",galaz:"main",sciezka:"meczow.json",widzet:"index.html",token:"",zapam:false};
+function wczytajU(){try{Object.assign(U,JSON.parse(localStorage.getItem(LSU)||"{}"))}catch(e){}
+  $("#u-repo").value=U.repo;$("#u-galaz").value=U.galaz;$("#u-sciezka").value=U.sciezka;$("#u-widzet").value=U.widzet;$("#u-token").value=U.token;$("#u-zapam").checked=U.zapam}
+function czytajU(){
+  U.repo=$("#u-repo").value.trim();U.galaz=$("#u-galaz").value.trim()||"main";U.sciezka=$("#u-sciezka").value.trim()||"meczow.json";
+  U.widzet=$("#u-widzet").value.trim()||"index.html";U.token=$("#u-token").value.trim();U.zapam=$("#u-zapam").checked;
+  var kop=Object.assign({},U); if(!U.zapam) kop.token="";
+  try{localStorage.setItem(LSU,JSON.stringify(kop))}catch(e){}
+}
+document.querySelectorAll(".ustaw input").forEach(function(i){i.addEventListener("change",function(){czytajU();ustawPodglad()})});
+function ustawPodglad(){var f=$("#pod");var u=U.widzet;if(f.getAttribute("src")!==u){f.setAttribute("src",u)}$("#pod-info").textContent="Podgląd używa pliku „"+u+"” z tego samego folderu co panel."}
+$("#pod").addEventListener("load",podglad);
+
+/* ---------- wczytywanie danych ---------- */
+function wczytaj(j,skad){
+  var n=normalizuj(j); if(!n.dni.length&&!confirm("W pliku nie ma żadnych dni. Wczytać mimo to?")) return;
+  M=n; sel=0; zapisz(); rysuj(); rysujDrab(); status("Wczytano dane: "+skad+" ("+M.dni.length+" dni).","ok");
+}
+function b64dec(t){return decodeURIComponent(escape(atob(t.replace(/\n/g,""))))}
+function b64enc(t){return btoa(unescape(encodeURIComponent(t)))}
+function naglGH(){var h={"Accept":"application/vnd.github+json"}; if(U.token)h["Authorization"]="Bearer "+U.token; return h}
+function urlGH(){return "https://api.github.com/repos/"+U.repo+"/contents/"+U.sciezka.split("/").map(encodeURIComponent).join("/")}
+function bladGH(r){
+  if(r.status===401||r.status===403) return "GitHub odrzucił dostęp (kod "+r.status+"). Sprawdź token i jego uprawnienia (Contents: Read and write).";
+  if(r.status===404) return "Nie znaleziono repozytorium lub pliku (404). Sprawdź nazwę repozytorium, gałąź i ścieżkę.";
+  if(r.status===409||r.status===422) return "GitHub odrzucił zapis ("+r.status+"). Wczytaj najnowszą wersję z GitHuba i spróbuj ponownie.";
+  return "Błąd GitHuba: "+r.status;
+}
+$("#b-z-github").onclick=function(){
+  czytajU(); if(!/^[^/\s]+\/[^/\s]+$/.test(U.repo)) return status("Wpisz repozytorium w ustawieniach, np. konto/nazwa.","err");
+  status("Wczytuję z GitHuba…","info");
+  fetch(urlGH()+"?ref="+encodeURIComponent(U.galaz),{headers:naglGH(),cache:"no-store"})
+   .then(function(r){if(!r.ok) throw new Error(bladGH(r)); return r.json()})
+   .then(function(o){wczytaj(JSON.parse(b64dec(o.content)),"GitHub")})
+   .catch(function(e){status(e.message||"Nie udało się wczytać z GitHuba.","err")});
+};
+
+/* ---------- drabinka: logika (czysta, bez DOM) ---------- */
+/*LOGIKA_START*/
+function klucz(n){return String(n||"").replace(/^\s*\(\d+\)\s*/,"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l").replace(/[’`´]/g,"'").replace(/\s+/g," ").trim()}
+function pusty(n){var k=klucz(n);return !k||k==="tba"}
+function kanon(s){var t=klucz(s),m=/^(\d+)\.?\s*runda/.exec(t);if(m)return "r"+m[1];if(/^cwierc/.test(t))return "qf";if(/^pol/.test(t))return "sf";if(/^final/.test(t))return "f";return t}
+function numerRundy(s,D){var k=kanon(s);if(!k)return -1;for(var i=0;i<D.length;i++) if(kanon(D[i].nazwa)===k) return i;return -1}
+function liczbyWyniku(w){var x=/^\s*(\d+)\s*[:\-–—]\s*(\d+)\s*$/.exec(w||"");return x?[+x[1],+x[2]]:null}
+function liczba(x){return parseFloat(String(x).replace(",","."))}
+function szukaj(lista,an,bn){var ka=klucz(an),kb=klucz(bn);for(var i=0;i<lista.length;i++){var x=klucz(lista[i].a.n),y=klucz(lista[i].b.n);if((x===ka&&y===kb)||(x===kb&&y===ka))return i}return -1}
+function kopiaZ(z){return {n:z.n,k:z.k}}
+function dataPL(iso){return iso.slice(8,10)+"."+iso.slice(5,7)}
+function opisM(p){var m=p.m;return m.a.n+" – "+m.b.n+" ("+(m.runda||"?")+", "+dataPL(p.d.data)+")"}
+function aktualizujDrabinke(M,opcje){
+  var R={wyniki:0,linki:0,awanse:0,pary:0,bledy:[],ostrz:[]}, D=M.drab, plan=[], r, j;
+  M.dni.slice().sort(function(a,b){return a.data<b.data?-1:a.data>b.data?1:0}).forEach(function(d){
+    d.sesje.slice().sort(function(a,b){return a.od<b.od?-1:a.od>b.od?1:0}).forEach(function(s){
+      s.mecze.forEach(function(m){plan.push({d:d,s:s,m:m,r:numerRundy(m.runda,D)})})})});
+  /* 1) wyniki z harmonogramu -> drabinka */
+  plan.forEach(function(p){
+    var m=p.m, op=opisM(p);
+    if(pusty(m.a.n)||pusty(m.b.n)){ if(m.wynik) R.bledy.push(op+": wpisano wynik, ale brakuje nazwiska."); return }
+    if(p.r<0){ R.bledy.push(op+": nieznana runda."); return }
+    var j=szukaj(D[p.r].mecze,m.a.n,m.b.n);
+    if(j<0){ if(m.wynik) R.bledy.push(op+": nie ma takiego meczu w drabince (sprawdź nazwiska i rundę)."); else R.ostrz.push(op+": jest w harmonogramie, ale nie ma go w drabince."); return }
+    var bmL=D[p.r].mecze[j];
+    if(m.link&&bmL.link!==m.link){ bmL.link=m.link; R.linki++ }
+    if(!m.wynik) return;
+    var l=liczbyWyniku(m.wynik);
+    if(!l||l[0]===l[1]){ R.bledy.push(op+": z wyniku „"+m.wynik+"” nie da się ustalić zwycięzcy (wpisz np. 3-1)."); return }
+    var bm=D[p.r].mecze[j], odw=klucz(bm.a.n)!==klucz(m.a.n);
+    var w=(odw?l[1]:l[0])+"-"+(odw?l[0]:l[1]);
+    var maSr=m.sr[0]!==""&&m.sr[1]!=="", sr=maSr?(odw?[m.sr[1],m.sr[0]]:[m.sr[0],m.sr[1]]):bm.sr;
+    var bl=liczbyWyniku(bm.wynik), stary=bl?bl[0]+"-"+bl[1]:"";
+    var zm=stary!==w||(maSr&&(!(liczba(bm.sr[0])===liczba(sr[0]))||!(liczba(bm.sr[1])===liczba(sr[1]))));
+    if(zm){
+      if(stary&&stary!==w) R.ostrz.push(op+": nadpisano wcześniejszy wynik w drabince ("+stary+" → "+w+").");
+      bm.wynik=w; if(maSr) bm.sr=[sr[0],sr[1]]; R.wyniki++;
+    }
+    if(!bm.kiedy) bm.kiedy=dataPL(p.d.data)+", "+p.s.od;
+  });
+  if(opcje&&opcje.tylkoWyniki) return R;
+  /* 2) zwycięzcy awansują do następnej rundy */
+  for(r=0;r<D.length-1;r++) D[r].mecze.forEach(function(bm,j){
+    var l=liczbyWyniku(bm.wynik); if(!l||l[0]===l[1]||pusty(bm.a.n)||pusty(bm.b.n)) return;
+    var win=l[0]>l[1]?bm.a:bm.b, nb=D[r+1].mecze[j>>1], side=(j%2===0)?"a":"b";
+    if(!nb){ R.ostrz.push("Brak miejsca w rundzie \""+D[r+1].nazwa+"\" (mecz nr "+((j>>1)+1)+") dla zwycięzcy "+win.n+" – dodaj mecz."); return }
+    if(nb[side].n!==win.n||nb[side].k!==win.k){
+      if(!pusty(nb[side].n)&&klucz(nb[side].n)!==klucz(win.n)&&nb.wynik) R.ostrz.push("Zmieniono zawodnika w meczu "+D[r+1].nazwa+" nr "+((j>>1)+1)+" ("+nb[side].n+" → "+win.n+"), a ten mecz ma już wynik – sprawdź go.");
+      nb[side]=kopiaZ(win); R.awanse++;
+    }
+  });
+  /* 3) nowe pary z drabinki -> wolne miejsca „TBA” w harmonogramie */
+  for(r=0;r<D.length;r++){
+    var sp=plan.filter(function(p){return p.r===r});
+    D[r].mecze.forEach(function(bm){
+      if(pusty(bm.a.n)||pusty(bm.b.n)) return;
+      if(sp.some(function(p){return szukaj([p.m],bm.a.n,bm.b.n)===0})) return;
+      var wolny=null; for(var i=0;i<sp.length;i++){ if(pusty(sp[i].m.a.n)&&pusty(sp[i].m.b.n)){wolny=sp[i];break} }
+      if(!wolny){ R.ostrz.push("Para "+bm.a.n+" – "+bm.b.n+" ("+D[r].nazwa+") nie ma wolnego miejsca „TBA” w harmonogramie – dodaj mecz ręcznie."); return }
+      wolny.m.a=kopiaZ(bm.a); wolny.m.b=kopiaZ(bm.b); if(bm.link&&!wolny.m.link) wolny.m.link=bm.link; R.pary++;
+    });
+  }
+  return R;
+}
+/* kod HTML tabeli w stylu WordPressa (opcja awaryjna) */
+function htmlTabelaWP(D,flagaUrlF,ciemny){
+  function etykR(nz){var t=String(nz||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l").trim(), m=/^(\d+)\.?\s*runda/.exec(t);
+    return m?"R"+m[1]:/^cwierc/.test(t)?"ĆF":/^pol/.test(t)?"PF":/^final/.test(t)?"F":String(nz||"")}
+  function blok(n){return n>=32?4:n===16?2:n===8?1:0}
+  var MARK='<mark style="background-color:rgba(0, 0, 0, 0);color:'+(ciemny?'inherit':'#ea580c')+'" class="has-inline-color">';
+  var BR='border:1px solid #1d3f70;', STD=ciemny?' style="background:#0a2243;color:#eef1f6;'+BR+'"':'', STZ=ciemny?' style="background:#0e2c55;color:#eef1f6;'+BR+'"':'';
+  function e(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+  function sr2(x){x=String(x).trim().replace(".",",");return /,\d$/.test(x)?x+"0":x}
+  function kom(z,sr){
+    var u=flagaUrlF(z.k), t=(u?'<img style="width: 13px;" src="'+u+'" alt=""> ':'')+e(z.n)+(sr!==""?' ('+e(sr2(sr))+')':'');
+    return t;
+  }
+  var wiersze=[];
+  for(var r=D.length-1;r>=0;r--){
+    var czesc=[];
+    D[r].mecze.forEach(function(m,i){
+      if(!m.a.n||!m.b.n) return;
+      var maSr=m.sr&&m.sr[0]!==""&&m.sr[1]!=="";
+      var bl=blok(D[r].mecze.length), zaz=bl&&((i/bl)|0)%2===1;
+      var w=String(m.wynik||"").trim().replace(/\s*[-–—]\s*/,":");
+      function ob(t){return zaz&&t!==""?MARK+t+'</mark>':t}
+      var etyk=e((m.kiedy?m.kiedy+" ":"")+"("+etykR(D[r].nazwa)+")"), lk=String(m.link||"").trim(), td='<td'+(zaz?STZ:STD)+'>';
+      if(/^https?:\/\/\S+$/i.test(lk)) etyk='<a href="'+e(lk).replace(/"/g,"&quot;")+'"'+(ciemny?' style="color:#7fb0ff"':'')+'>'+etyk+'</a>';
+      czesc.push('<tr>'+td+etyk+'</td>'+td+ob(kom(m.a,maSr?m.sr[0]:""))+'</td>'+td+ob(e(w))+'</td>'+td+ob(kom(m.b,maSr?m.sr[1]:""))+'</td></tr>');
+    });
+    if(czesc.length){ if(wiersze.length){ var ts='<td'+STD+'>'; wiersze.push('<tr>'+ts+'------</td>'+ts+'------------</td>'+ts+'------</td>'+ts+'---------</td></tr>') } wiersze=wiersze.concat(czesc) }
+  }
+  var TH=ciemny?' style="background:#02122a;color:#eef1f6;border:1px solid #1d3f70;border-bottom:2px solid #2d578f"':'';
+  return '<figure class="wp-block-table tabela-mala has-custom-css" style="font-size:16px"><table'+(ciemny?' style="background:#0a2243;color:#eef1f6;border-collapse:collapse"':'')+'><thead><tr><th'+TH+'>Data, etap</th><th'+TH+'></th><th'+TH+'>Wynik</th><th'+TH+'></th></tr></thead><tbody>'+wiersze.join("")+'</tbody></table></figure>';
+}
+/*LOGIKA_END*/
+
+/* ---------- drabinka: edytor ---------- */
+var drR=0, widokPod="mecze";
+function wierszDr(r,j,m){
+  var base='data-r="'+r+'" data-j="'+j+'" ';
+  function fl(z,id){var u=flagaUrl(z.k);return '<span class="fl" data-fl="'+id+'">'+(u?'<img src="'+u+'" alt="">':'')+'</span>'}
+  function p(f,v,att){return base+'data-f="'+f+'" value="'+esc(v)+'" '+(att||'')}
+  return '<div class="m" data-dj="'+j+'"><span class="nr">'+(j+1)+'.</span>'
+   +'<input class="lk" '+p("link",m.link,'placeholder="link" title="Link: przed wynikiem ikona „i” (INFO), po wpisaniu wyniku ikona statystyk"')+'>'
+   +'<input class="r" '+p("kiedy",m.kiedy,'placeholder="kiedy" title="np. 27.12, 20:15"')+'>'
+   +'<input class="n" list="dl-zaw" '+p("a.n",m.a.n,'placeholder="Zawodnik 1"')+'>'
+   +'<input class="k" list="dl-flagi" '+p("a.k",m.a.k,'placeholder="flaga"')+'>'+fl(m.a,'a')
+   +'<span class="vs">–</span>'
+   +'<input class="n" list="dl-zaw" '+p("b.n",m.b.n,'placeholder="Zawodnik 2"')+'>'
+   +'<input class="k" list="dl-flagi" '+p("b.k",m.b.k,'placeholder="flaga"')+'>'+fl(m.b,'b')
+   +'<input class="w" '+p("wynik",m.wynik,'placeholder="3-0" title="Wynik"')+'>'
+   +'<input class="sr" '+p("sr0",m.sr[0],'placeholder="śr. 1"')+'>'
+   +'<input class="sr" '+p("sr1",m.sr[1],'placeholder="śr. 2"')+'>'
+   +'<span class="akc"><button class="mala niebezp" data-act="dr-czysc" '+base+'title="Wyczyść wynik i średnie">wynik ✕</button><button class="mala niebezp" data-act="dr-usun" '+base+'title="Usuń ten mecz z drabinki">✕</button></span></div>';
+}
+function rysujDrab(){
+  if(drR>=M.drab.length) drR=Math.max(M.drab.length-1,0);
+  var R=M.drab[drR], e=$("#drab-edytor");
+  var h='<div class="pasek" style="padding:0;border:0;background:none"><label>Runda: <select id="dr-runda">'
+    +M.drab.map(function(x,i){return '<option value="'+i+'"'+(i===drR?' selected':'')+'>'+esc(x.nazwa)+' ('+x.mecze.length+' mecz.)</option>'}).join("")
+    +'</select></label>'
+    +(R?'<label>Nazwa: <input id="dr-nazwa" value="'+esc(R.nazwa)+'" style="width:150px"></label>':'')
+    +'<button id="dr-runda-dodaj" title="Dodaje nową rundę po wybranej (albo na początku, gdy nie ma żadnej)">+ Runda</button>'
+    +(R?'<button id="dr-runda-usun" class="niebezp" title="Usuwa wybraną rundę razem z jej meczami">Usuń rundę</button>':'')
+    +'</div>'+(R?'<p class="opis">Pary możesz wpisywać ręcznie (zwłaszcza 1. rundę). Zawodnik: „(32) Imię Nazwisko”, flaga: kod kraju. Zwycięzca meczu nr N trafia do meczu nr (N+1)/2 następnej rundy (nieparzysty = pierwszy zawodnik) – usunięcie meczu przesuwa kolejne. Wyniki, awanse i nowe pary w harmonogramie uzupełni przycisk „Aktualizuj” na górze; wszystko, co zmienisz tu ręcznie, zapisze się razem z „Opublikuj na GitHubie”.</p>':'<div class="pusto">Brak rund. Kliknij „+ Runda”.</div>');
+  if(R){ R.mecze.forEach(function(m,j){h+=wierszDr(drR,j,m)}); h+='<div style="padding:8px 0 0"><button id="dr-mecz-dodaj">+ Mecz</button></div>' }
+  e.innerHTML=h; podglad();
+}
+$("#drab-edytor").addEventListener("input",function(e){
+  var el=e.target;
+  if(el.id==="dr-nazwa"){ M.drab[drR].nazwa=el.value; zapisz(); podglad(); var o=$("#dr-runda").options[drR]; if(o) o.textContent=el.value+" ("+M.drab[drR].mecze.length+" mecz.)"; opcjeRund(); return }
+  var f=el.dataset&&el.dataset.f; if(!f||el.dataset.r===undefined) return;
+  var m=M.drab[+el.dataset.r].mecze[+el.dataset.j], v=el.value;
+  if(f==="a.n")m.a.n=v; else if(f==="a.k")m.a.k=v; else if(f==="b.n")m.b.n=v; else if(f==="b.k")m.b.k=v;
+  else if(f==="sr0")m.sr[0]=v; else if(f==="sr1")m.sr[1]=v; else m[f]=v;
+  zapisz(); podglad();
+  if(/\.k$/.test(f)){ var w=el.closest(".m").querySelector('[data-fl="'+f[0]+'"]'), u=flagaUrl(v); w.innerHTML=u?'<img src="'+u+'" alt="">':'' }
+});
+$("#drab-edytor").addEventListener("change",function(e){
+  var el=e.target;
+  if(el.id==="dr-runda"){drR=+el.value;rysujDrab();return}
+  var f=el.dataset&&el.dataset.f;
+  if(f==="a.n"||f==="b.n"){
+    var k=zaw[el.value]||zaw[el.value.replace(/^\(\d+\)\s*/,"")], kEl=el.closest(".m").querySelector('[data-f="'+f[0]+'.k"]');
+    if(k&&kEl&&!kEl.value){kEl.value=k;kEl.dispatchEvent(new Event("input",{bubbles:true}))}
+  }
+});
+function opcjeRund(){ if(typeof bazaWiedzy==="function") bazaWiedzy() }
+$("#drab-edytor").addEventListener("click",function(e){
+  var t=e.target;
+  if(t.id==="dr-mecz-dodaj"){ M.drab[drR].mecze.push(pustyMeczDr()); zapisz(); rysujDrab(); window.scrollTo(0,document.body.scrollHeight); return }
+  if(t.id==="dr-runda-dodaj"){
+    var nz=prompt("Nazwa nowej rundy (zostanie wstawiona po wybranej):","");
+    if(nz===null) return; nz=nz.trim(); if(!nz) return status("Podaj nazwę rundy.","err");
+    var poprz=M.drab[drR], ile=poprz?Math.max(1,Math.ceil(poprz.mecze.length/2)):1, nowa={nazwa:nz,mecze:[]};
+    for(var i=0;i<ile;i++) nowa.mecze.push(pustyMeczDr());
+    var poz=M.drab.length?drR+1:0; M.drab.splice(poz,0,nowa); drR=poz; zapisz(); opcjeRund(); rysujDrab(); return
+  }
+  if(t.id==="dr-runda-usun"){
+    var R=M.drab[drR], zaw=R.mecze.filter(function(m){return m.a.n||m.b.n||m.wynik}).length;
+    if(!confirm("Usunąć rundę „"+R.nazwa+"” razem z jej meczami"+(zaw?" ("+zaw+" z wpisanymi zawodnikami lub wynikiem)":"")+"?")) return;
+    M.drab.splice(drR,1); if(drR>=M.drab.length) drR=Math.max(M.drab.length-1,0); zapisz(); opcjeRund(); rysujDrab(); return
+  }
+  var b=t.closest("button[data-act]"); if(!b) return;
+  var R2=M.drab[+b.dataset.r], m=R2.mecze[+b.dataset.j];
+  if(b.dataset.act==="dr-czysc"){ m.wynik=""; m.sr=["",""]; zapisz(); rysujDrab(); return }
+  if(b.dataset.act==="dr-usun"){
+    if((m.a.n||m.b.n||m.wynik)&&!confirm("Usunąć mecz "+(m.a.n||"?")+" – "+(m.b.n||"?")+" z drabinki? Kolejne mecze w tej rundzie przesuną się o jedno miejsce w górę.")) return;
+    R2.mecze.splice(+b.dataset.j,1); zapisz(); rysujDrab()
+  }
+});
+function ustawWidokPod(w){
+  widokPod=w; $("#pw-mecze").className="mala"+(w==="mecze"?" on":""); $("#pw-drab").className="mala"+(w==="drabinka"?" on":""); podglad();
+}
+$("#pw-mecze").onclick=function(){ustawWidokPod("mecze")};
+$("#pw-drab").onclick=function(){ustawWidokPod("drabinka")};
+function zakladka(d){
+  $("#karta-harm").style.display=d?"none":"";$("#karta-drab").style.display=d?"":"none";
+  $("#z-harm").className=d?"":"on";$("#z-drab").className=d?"on":"";
+  if(d) rysujDrab();
+  ustawWidokPod(d?"drabinka":"mecze");
+}
+$("#z-harm").onclick=function(){zakladka(false)};
+$("#z-drab").onclick=function(){zakladka(true)};
+
+/* ---------- przycisk „Aktualizuj drabinkę” ---------- */
+function pokazRaport(R){
+  var r=$("#raport");
+  function lista(t,kl,a){return a.length?'<div class="'+kl+'"><h4>'+t+' ('+a.length+')</h4><ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':''}
+  var zm=[]; if(R.wyniki)zm.push("wyniki przeniesione do drabinki: "+R.wyniki); if(R.linki)zm.push("linki przeniesione do drabinki: "+R.linki); if(R.awanse)zm.push("zawodnicy przesunięci do kolejnej rundy: "+R.awanse); if(R.pary)zm.push("nowe pary wstawione do harmonogramu: "+R.pary);
+  var h=lista("Błędy – tego nie udało się przenieść","bl",R.bledy)+lista("Uwagi","os",R.ostrz)+lista("Zmiany","zm",zm);
+  if(!h){r.className="";r.innerHTML="";return}
+  r.innerHTML='<button class="mala zam" id="raport-x">Zamknij ✕</button>'+h; r.className="on";
+  $("#raport-x").onclick=function(){r.className="";r.innerHTML=""};
+}
+$("#b-wp-html").onclick=function(){
+  var t=htmlTabelaWP(M.drab,flagaUrl,$("#wp-ciemny").checked), a=$("#wp-kod-t");
+  a.value=t; $("#wp-kod").style.display=""; a.focus(); a.select();
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){status("Kod HTML tabeli wygenerowany i skopiowany do schowka.","ok")})
+   .catch(function(){status("Kod HTML tabeli wygenerowany – zaznacz go i skopiuj (Ctrl+C).","ok")});
+};
+$("#b-wp-kopiuj").onclick=function(){var a=$("#wp-kod-t");a.focus();a.select();
+  (navigator.clipboard?navigator.clipboard.writeText(a.value):Promise.reject()).then(function(){status("Skopiowano kod HTML.","ok")}).catch(function(){try{document.execCommand("copy");status("Skopiowano kod HTML.","ok")}catch(e){status("Zaznacz kod i skopiuj (Ctrl+C).","err")}})};
+$("#b-wp-zamknij").onclick=function(){$("#wp-kod").style.display="none"};
+$("#b-aktualizuj").onclick=function(){
+  var R=aktualizujDrabinke(M); zapisz(); rysuj(); rysujDrab(); pokazRaport(R);
+  var zm=R.wyniki+R.linki+R.awanse+R.pary;
+  if(R.bledy.length) status("Drabinka zaktualizowana częściowo: "+R.bledy.length+" mecz(e) nie pasuje do drabinki – szczegóły poniżej.","err");
+  else if(zm) status("Drabinka zaktualizowana (wyniki: "+R.wyniki+", linki: "+R.linki+", awanse: "+R.awanse+", nowe pary w harmonogramie: "+R.pary+").","ok");
+  else status("Drabinka jest aktualna – nic do zmiany.","ok");
+};
+
+/* ---------- wyjście ---------- */
+function przedWyjsciem(){var bl=sprawdz(); if(bl.length){status("Popraw przed zapisem: "+bl.slice(0,3).join(" ")+(bl.length>3?" (+"+(bl.length-3)+" więcej)":""),"err");return false} return true}
+$("#b-publikuj").onclick=function(){
+  czytajU(); if(!przedWyjsciem()) return;
+  if(!/^[^/\s]+\/[^/\s]+$/.test(U.repo)) return status("Wpisz repozytorium w ustawieniach, np. konto/nazwa.","err");
+  if(!U.token) return status("Wklej token GitHub w ustawieniach.","err");
+  var tresc=toJSON(); status("Publikuję…","info");
+  fetch(urlGH()+"?ref="+encodeURIComponent(U.galaz),{headers:naglGH(),cache:"no-store"})
+   .then(function(r){ if(r.status===404) return {}; if(!r.ok) throw new Error(bladGH(r)); return r.json() })
+   .then(function(o){
+     var body={message:"Aktualizacja meczów (panel)",content:b64enc(tresc),branch:U.galaz}; if(o.sha) body.sha=o.sha;
+     return fetch(urlGH(),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},naglGH()),body:JSON.stringify(body)});
+   })
+   .then(function(r){ if(!r.ok) throw new Error(bladGH(r)); return r.json() })
+   .then(function(){status("Opublikowano. Zmiany na stronie pojawią się zwykle w ciągu 1–2 minut.","ok")})
+   .catch(function(e){status(e.message||"Nie udało się opublikować.","err")});
+};
+
+function maDrab(X){return X.drab.some(function(R){return R.mecze.some(function(m){return m.a.n||m.b.n})})}
+/* ---------- start ---------- */
+function init(){
+  wczytajU(); ustawPodglad();
+  try{var szk=localStorage.getItem(LS); M=szk?normalizuj(JSON.parse(szk)):normalizuj(START)}catch(e){M=normalizuj(START)}
+  if(!M.dni.length) M=normalizuj(START);
+  if(!maDrab(M)) M.drab=normalizuj(START).drab;
+  rysuj(); rysujDrab();
+}
+
+/* ---------- hasło wejściowe ----------
+   Uwaga: to tylko zasłona. Strona jest publiczna, więc ktoś bardzo zdeterminowany może
+   ją obejść. Prawdziwą ochroną zapisu jest token GitHub (bez niego nic nie opublikuje).
+   Hasło nie jest zapisane jawnie – tylko jego skrót SHA-256. */
+var HASH_HASLA="e912e7dea864231d234d8be663a0a4f5ffa396c2c607615aeb8f0c3b6a487db0", SOL="lnd-panel:", LSH="lnd-panel-dostep-v1";
+function sha256(a){
+  function rr(x,n){return (x>>>n)|(x<<(32-n))}
+  var mp=Math.pow,mw=mp(2,32),i,j,r="",w=[],al=a.length*8,hs=[],k=[],pc=0,ic={};
+  for(var c=2;pc<64;c++) if(!ic[c]){for(i=0;i<313;i+=c)ic[i]=c; hs[pc]=(mp(c,.5)*mw)|0; k[pc++]=(mp(c,1/3)*mw)|0}
+  a+="\x80"; while(a.length%64-56)a+="\x00";
+  for(i=0;i<a.length;i++){j=a.charCodeAt(i); w[i>>2]|=j<<((3-i)%4)*8}
+  w[w.length]=((al/mw)|0); w[w.length]=al;
+  for(j=0;j<w.length;){
+    var x=w.slice(j,j+=16), old=hs; hs=hs.slice(0,8);
+    for(i=0;i<64;i++){
+      var w15=x[i-15],w2=x[i-2],A=hs[0],E=hs[4];
+      var t1=hs[7]+(rr(E,6)^rr(E,11)^rr(E,25))+((E&hs[5])^(~E&hs[6]))+k[i]
+        +(x[i]=(i<16)?x[i]:(x[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+x[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10))|0));
+      var t2=(rr(A,2)^rr(A,13)^rr(A,22))+((A&hs[1])^(A&hs[2])^(hs[1]&hs[2]));
+      hs=[(t1+t2)|0].concat(hs); hs[4]=(hs[4]+t1)|0;
+    }
+    for(i=0;i<8;i++) hs[i]=(hs[i]+old[i])|0;
+  }
+  for(i=0;i<8;i++) for(j=3;j+1;j--){var b=(hs[i]>>(j*8))&255; r+=((b<16)?"0":"")+b.toString(16)}
+  return r;
+}
+function skrot(h){return sha256(unescape(encodeURIComponent(SOL+h)))}
+function odblokuj(){document.title="Panel";document.body.classList.remove("zablokowany");$("#brama").style.display="none";init()}
+(function(){
+  var ok=false; try{ok=localStorage.getItem(LSH)===HASH_HASLA}catch(e){}
+  if(ok) return odblokuj();
+  $("#brama-f").addEventListener("submit",function(e){
+    e.preventDefault();
+    if(skrot($("#brama-h").value)===HASH_HASLA){ try{localStorage.setItem(LSH,HASH_HASLA)}catch(x){} odblokuj() }
+    else{ $("#brama-h").value=""; $("#brama-h").focus() }
+  });
+})();
+</script>
+</body>
+</html>
