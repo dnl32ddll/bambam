@@ -91,6 +91,7 @@ body.zablokowany>*:not(#brama):not(script){display:none}
   </div>
   <div class="pasek" style="padding:10px 0 2px;background:none;border:0">
     <button id="b-z-github">Wczytaj z GitHuba</button>
+    <button id="b-baza">Baza zawodników…</button>
   </div>
 </details>
 
@@ -122,6 +123,15 @@ body.zablokowany>*:not(#brama):not(script){display:none}
 <datalist id="dl-zaw"></datalist>
 <datalist id="dl-flagi"></datalist>
 <datalist id="dl-rundy"></datalist>
+<div id="baza-okno" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:50;align-items:flex-start;justify-content:center;padding:30px 10px;overflow:auto">
+  <div style="background:#fff;border-radius:8px;max-width:580px;width:100%;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35)">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><b style="flex:1">Baza zawodników <span id="baza-licznik" style="font-weight:400;color:#6b7385"></span></b><button id="baza-zamknij">Zamknij</button></div>
+    <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><input id="baza-nowy-n" placeholder="Imię Nazwisko" style="flex:1 1 180px"><input id="baza-nowy-k" list="dl-flagi" placeholder="flaga" style="width:90px"><button id="baza-dodaj" class="glowny">Dodaj</button><button id="baza-z-danych" title="Dopisuje do bazy zawodników z flagami z bieżącego harmonogramu i drabinki, których jeszcze w niej nie ma">Dodaj z danych turnieju</button></div>
+    <input id="baza-szukaj" placeholder="Szukaj…" style="width:100%;margin-bottom:8px">
+    <div id="baza-lista" style="max-height:52vh;overflow:auto;border:1px solid #d5d9e0;border-radius:6px"></div>
+    <p class="opis" id="baza-info"></p>
+  </div>
+</div>
 
 <script>
 /* dane początkowe (kopia aktualnego meczow.json) */
@@ -522,6 +532,41 @@ var FL_INNE={
   "gb-wls":"https://emoji.discourse-cdn.com/twitter/wales.png?v=12",
   "gb-nir":"https://laczynasdart.pl/wp-content/uploads/2024/02/ilrflag3.png",
   "mo":"https://s.w.org/images/core/emoji/15.1.0/svg/1f1f2-1f1f4.svg","ar":"https://s.w.org/images/core/emoji/15.1.0/svg/1f1e6-1f1f7.svg"};
+/* ---------- baza zawodników: nazwisko -> kod kraju (niezależnie od rozstawienia); źródło prawdy: plik zawodnicy.json ---------- */
+var LSZ="lnd-panel-zawodnicy-v2", LSZZ="lnd-panel-zawodnicy-zmiany-v2", LSZ1="lnd-panel-zawodnicy-v1";
+var podstawa={}, zmiany={}, baza={}, nazwyZaw={}; /* podstawa: ostatnio wczytany plik (nazwa->kod); zmiany: klucz->{n,k} (k=null: usuń), jeszcze nieopublikowane */
+function kodOk(k){return /^([a-z]{2}|gb-(eng|sct|wls|nir))$/.test(k)}
+function czystaNazwa(n){return String(n||"").replace(/^\s*\(\d+\)\s*/,"").replace(/\s+/g," ").trim()}
+function zapiszBaze(){ try{localStorage.setItem(LSZ,JSON.stringify(podstawa));localStorage.setItem(LSZZ,JSON.stringify(zmiany))}catch(e){} }
+function przelBaze(){
+  baza={}; nazwyZaw={};
+  Object.keys(podstawa).forEach(function(n){ var k=klucz(n); if(k&&kodOk(podstawa[n])){baza[k]=podstawa[n];nazwyZaw[k]=n} });
+  Object.keys(zmiany).forEach(function(k){ var z=zmiany[k]; if(z.k===null){delete baza[k];delete nazwyZaw[k]} else {baza[k]=z.k;nazwyZaw[k]=z.n} });
+}
+function wczytajBaze(){
+  podstawa={}; zmiany={};
+  try{podstawa=JSON.parse(localStorage.getItem(LSZ)||"{}")||{}}catch(e){podstawa={}}
+  try{zmiany=JSON.parse(localStorage.getItem(LSZZ)||"{}")||{}}catch(e){zmiany={}}
+  try{ var st=localStorage.getItem(LSZ1); /* migracja ze starego zapisu: to, czego panel się nauczył, trafia do niepublikowanych zmian */
+    if(st&&!localStorage.getItem(LSZZ)){ var o=JSON.parse(st)||{}; Object.keys(o).forEach(function(k){ if(typeof o[k]==="string"&&kodOk(o[k])) zmiany[k]={n:k.replace(/(^|[\s-])([a-z])/g,function(m,a,b){return a+b.toUpperCase()}),k:o[k]} }) }
+    localStorage.removeItem(LSZ1) }catch(e){}
+  przelBaze(); zapiszBaze();
+}
+/* ustaw wpis: kod = "pl" albo null (usuń) */
+function ustawZaw(nazwa,kod){
+  var n=czystaNazwa(nazwa), k=klucz(n); if(!k) return;
+  zmiany[k]={n:nazwyZaw[k]||n,k:kod}; przelBaze();
+  var pk=null; Object.keys(podstawa).forEach(function(x){ if(klucz(x)===k) pk=x });
+  if((kod===null&&!pk)||(pk&&kod!==null&&podstawa[pk]===kod&&zmiany[k].n===pk)){ delete zmiany[k]; przelBaze() } /* zmiana nic nie zmienia względem pliku */
+  zapiszBaze();
+}
+function ucz(nazwa,kod,nadpisz){
+  var k=klucz(nazwa); kod=String(kod||"").toLowerCase().trim();
+  if(!k||!kodOk(kod)||baza[k]===kod) return;
+  if(!nadpisz&&(baza[k]||(zmiany[k]&&zmiany[k].k===null))) return;
+  ustawZaw(nazwa,kod);
+}
+function znajdzKraj(nazwa){ var k=klucz(nazwa); if(baza[k]) return baza[k]; if(zmiany[k]&&zmiany[k].k===null) return ""; return zaw[nazwa]||zaw[String(nazwa).replace(/^\(\d+\)\s*/,"")]||"" }
 function flagaUrl(k){
   k=String(k||"").toLowerCase().trim(); if(!k) return "";
   if(FL_INNE[k]) return FL_INNE[k];
@@ -727,10 +772,11 @@ $("#edytor").addEventListener("input",function(e){
 $("#edytor").addEventListener("change",function(e){
   var el=e.target, f=el.dataset&&el.dataset.f;
   if(f==="a.n"||f==="b.n"){ /* podpowiedz flagę ze znanych zawodników */
-    var k=zaw[el.value]||zaw[el.value.replace(/^\(\d+\)\s*/,"")];
+    var k=znajdzKraj(el.value);
     var kEl=el.closest(".m").querySelector('[data-f="'+f[0]+'.k"]');
-    if(k&&kEl&&!kEl.value){kEl.value=k;kEl.dispatchEvent(new Event("input",{bubbles:true}))}
+    if(k&&kEl&&kEl.value!==k){kEl.value=k;kEl.dispatchEvent(new Event("input",{bubbles:true}))}
   }
+  if(f&&/\.k$/.test(f)){ var nEl=el.closest(".m").querySelector('[data-f="'+f[0]+'.n"]'); if(nEl) ucz(nEl.value,el.value,true) }
 });
 function przesun(arr,i,o){var j=i+o; if(j<0||j>=arr.length)return false; var t=arr[i];arr[i]=arr[j];arr[j]=t;return true}
 $("#edytor").addEventListener("click",function(e){
@@ -785,10 +831,67 @@ $("#b-reset").onclick=function(){
   M={dni:[],drab:[]}; sel=0; drR=0; zapisz(); rysuj(); rysujDrab(); $("#wp-kod").style.display="none"; $("#raport").className=""; $("#raport").innerHTML="";
   status("Turniej wyzerowany w panelu. Dodaj dni i rundy od zera; GitHub zmieni się po kliknięciu „Opublikuj na GitHubie”.","ok");
 };
+function nazwaZaw(k){return nazwyZaw[k]||k}
+function rysujBaze(){
+  var f=klucz($("#baza-szukaj").value), ks=Object.keys(baza).sort().filter(function(k){return !f||k.indexOf(f)>=0});
+  $("#baza-lista").innerHTML=ks.length?ks.map(function(k){
+    var u=flagaUrl(baza[k]);
+    return '<div class="m" style="padding:4px 8px;flex-wrap:nowrap"><span style="flex:1">'+esc(nazwaZaw(k))+'</span><span class="fl">'+(u?'<img src="'+u+'" alt="">':'')+'</span>'
+      +'<input data-k="'+esc(k)+'" class="bz-k" value="'+esc(baza[k])+'" style="width:90px"><button class="mala niebezp" data-bz="'+esc(k)+'" title="Usuń z bazy">✕</button></div>'}).join(""):'<div class="pusto">'+(Object.keys(podstawa).length||Object.keys(zmiany).length?'Nic nie znaleziono.':'Baza jest pusta. Wgraj plik zawodnicy.json do repozytorium i kliknij „Wczytaj z GitHuba” albo dodaj zawodników ręcznie.')+'</div>';
+  $("#baza-licznik").textContent="("+Object.keys(baza).length+" wpisów)";
+  var n=Object.keys(zmiany).length;
+  $("#baza-info").textContent=n?"Niepublikowane zmiany: "+n+". Zapisze je „Opublikuj na GitHubie” (plik zawodnicy.json).":"Wszystko opublikowane. Zmiany zapisują się w zawodnicy.json przy „Opublikuj na GitHubie”.";
+}
+$("#b-baza").onclick=function(){ $("#baza-okno").style.display="flex"; rysujBaze() };
+$("#baza-zamknij").onclick=function(){ $("#baza-okno").style.display="none" };
+$("#baza-szukaj").addEventListener("input",rysujBaze);
+$("#baza-dodaj").onclick=function(){
+  var n=$("#baza-nowy-n").value, k=klucz(n), c=$("#baza-nowy-k").value.toLowerCase().trim();
+  if(!k) return status("Wpisz imię i nazwisko.","err"); if(!kodOk(c)) return status("Nieprawidłowy kod flagi (np. pl, de, gb-eng).","err");
+  ustawZaw(n,c); $("#baza-nowy-n").value=""; $("#baza-nowy-k").value=""; $("#baza-szukaj").value=""; rysujBaze(); status("Dodano do bazy: "+czystaNazwa(n)+" → "+c+".","ok");
+};
+$("#baza-z-danych").onclick=function(){
+  var n=0; Object.keys(zaw).forEach(function(nm){ var k=klucz(nm); if(zaw[nm]&&!baza[k]&&kodOk(String(zaw[nm]).toLowerCase())){ ustawZaw(nm,String(zaw[nm]).toLowerCase()); n++ } });
+  rysujBaze(); status(n?"Dodano do bazy "+n+" zawodników z bieżących danych turnieju.":"Wszyscy zawodnicy z bieżących danych są już w bazie.","ok");
+};
+$("#baza-lista").addEventListener("change",function(e){
+  var el=e.target; if(!el.classList.contains("bz-k")) return; var k=el.dataset.k, c=el.value.toLowerCase().trim();
+  if(!kodOk(c)){ status("Nieprawidłowy kod flagi – przywrócono poprzedni.","err"); el.value=baza[k]; return }
+  ustawZaw(nazwaZaw(k),c); rysujBaze();
+});
+$("#baza-lista").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-bz]"); if(!b) return; ustawZaw(nazwaZaw(b.dataset.bz),null); rysujBaze();
+});
 function b64dec(t){return decodeURIComponent(escape(atob(t.replace(/\n/g,""))))}
 function b64enc(t){return btoa(unescape(encodeURIComponent(t)))}
 function naglGH(){var h={"Accept":"application/vnd.github+json"}; if(U.token)h["Authorization"]="Bearer "+U.token; return h}
-function urlGH(){return "https://api.github.com/repos/"+U.repo+"/contents/"+U.sciezka.split("/").map(encodeURIComponent).join("/")}
+function urlGH(sc){return "https://api.github.com/repos/"+U.repo+"/contents/"+(sc||U.sciezka).split("/").map(encodeURIComponent).join("/")}
+/* baza zawodników: osobny plik zawodnicy.json obok pliku z danymi */
+function sciezkaZaw(){var a=U.sciezka.split("/"); a[a.length-1]="zawodnicy.json"; return a.join("/")}
+function mapaZPliku(obj){ var out={}; if(obj&&typeof obj==="object") Object.keys(obj).forEach(function(n){ var v=String(obj[n]==null?"":obj[n]).toLowerCase().trim(), c=czystaNazwa(n); if(c&&kodOk(v)) out[c]=v }); return out }
+/* wczytuje zawodnicy.json (API GitHuba, awaryjnie plik z tego samego folderu); zwraca liczbę wpisów albo -1 */
+function wczytajZawZGH(){
+  function zAPI(){ return fetch(urlGH(sciezkaZaw())+"?ref="+encodeURIComponent(U.galaz),{headers:naglGH(),cache:"no-store"}).then(function(r){if(!r.ok) throw 0; return r.json()}).then(function(o){return JSON.parse(b64dec(o.content))}) }
+  function zRel(){ return fetch(sciezkaZaw().split("/").pop()+"?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok) throw 0; return r.json()}) }
+  return zAPI().catch(zRel).then(function(obj){ podstawa=mapaZPliku(obj); przelBaze(); zapiszBaze(); return Object.keys(podstawa).length }).catch(function(){return -1});
+}
+function publikujZawDoGH(){
+  if(!Object.keys(zmiany).length) return Promise.resolve(0);
+  var sc=sciezkaZaw();
+  return fetch(urlGH(sc)+"?ref="+encodeURIComponent(U.galaz),{headers:naglGH(),cache:"no-store"})
+   .then(function(r){ if(r.status===404) return {}; if(!r.ok) throw new Error(bladGH(r)); return r.json() })
+   .then(function(o){
+     var start=podstawa; if(o.content){ try{start=mapaZPliku(JSON.parse(b64dec(o.content)))}catch(e){start={}} }
+     var kk={}; Object.keys(start).forEach(function(n){kk[klucz(n)]={n:n,k:start[n]}});
+     Object.keys(zmiany).forEach(function(k){ if(zmiany[k].k===null) delete kk[k]; else kk[k]={n:(kk[k]&&kk[k].n)||zmiany[k].n,k:zmiany[k].k} });
+     var lista=Object.keys(kk).map(function(k){return kk[k]}).sort(function(a,b){var x=klucz(a.n),y=klucz(b.n);return x<y?-1:x>y?1:0}), wyj={};
+     lista.forEach(function(x){wyj[x.n]=x.k});
+     var tekst="{\n"+lista.map(function(x){return "  "+JSON.stringify(x.n)+": "+JSON.stringify(x.k)}).join(",\n")+"\n}\n";
+     var body={message:"Aktualizacja bazy zawodników (panel)",content:b64enc(tekst),branch:U.galaz}; if(o.sha) body.sha=o.sha;
+     return fetch(urlGH(sc),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},naglGH()),body:JSON.stringify(body)})
+      .then(function(r){ if(!r.ok) throw new Error(bladGH(r)); var n=Object.keys(zmiany).length; podstawa=wyj; zmiany={}; przelBaze(); zapiszBaze(); return n });
+   });
+}
 function bladGH(r){
   if(r.status===401||r.status===403) return "GitHub odrzucił dostęp (kod "+r.status+"). Sprawdź token i jego uprawnienia (Contents: Read and write).";
   if(r.status===404) return "Nie znaleziono repozytorium lub pliku (404). Sprawdź nazwę repozytorium, gałąź i ścieżkę.";
@@ -800,7 +903,8 @@ $("#b-z-github").onclick=function(){
   status("Wczytuję z GitHuba…","info");
   fetch(urlGH()+"?ref="+encodeURIComponent(U.galaz),{headers:naglGH(),cache:"no-store"})
    .then(function(r){if(!r.ok) throw new Error(bladGH(r)); return r.json()})
-   .then(function(o){wczytaj(JSON.parse(b64dec(o.content)),"GitHub")})
+   .then(function(o){wczytaj(JSON.parse(b64dec(o.content)),"GitHub"); return wczytajZawZGH()})
+   .then(function(n){ status(n>=0?"Wczytano dane z GitHuba i bazę zawodników ("+n+" wpisów).":"Wczytano dane z GitHuba. Nie znaleziono pliku zawodnicy.json – wgraj go do repozytorium.", n>=0?"ok":"info"); if($("#baza-okno").style.display==="flex") rysujBaze() })
    .catch(function(e){status(e.message||"Nie udało się wczytać z GitHuba.","err")});
 };
 
@@ -947,9 +1051,10 @@ $("#drab-edytor").addEventListener("change",function(e){
   if(el.id==="dr-runda"){drR=+el.value;rysujDrab();return}
   var f=el.dataset&&el.dataset.f;
   if(f==="a.n"||f==="b.n"){
-    var k=zaw[el.value]||zaw[el.value.replace(/^\(\d+\)\s*/,"")], kEl=el.closest(".m").querySelector('[data-f="'+f[0]+'.k"]');
-    if(k&&kEl&&!kEl.value){kEl.value=k;kEl.dispatchEvent(new Event("input",{bubbles:true}))}
+    var k=znajdzKraj(el.value), kEl=el.closest(".m").querySelector('[data-f="'+f[0]+'.k"]');
+    if(k&&kEl&&kEl.value!==k){kEl.value=k;kEl.dispatchEvent(new Event("input",{bubbles:true}))}
   }
+  if(f&&/\.k$/.test(f)){ var nEl=el.closest(".m").querySelector('[data-f="'+f[0]+'.n"]'); if(nEl) ucz(nEl.value,el.value,true) }
 });
 function opcjeRund(){ if(typeof bazaWiedzy==="function") bazaWiedzy() }
 $("#drab-edytor").addEventListener("click",function(e){
@@ -1030,14 +1135,18 @@ $("#b-publikuj").onclick=function(){
      return fetch(urlGH(),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},naglGH()),body:JSON.stringify(body)});
    })
    .then(function(r){ if(!r.ok) throw new Error(bladGH(r)); return r.json() })
-   .then(function(){status("Opublikowano. Zmiany na stronie pojawią się zwykle w ciągu 1–2 minut.","ok")})
+   .then(function(){
+     return publikujZawDoGH().then(function(n){status("Opublikowano"+(n?" (razem z bazą zawodników: "+n+" wpisów)":"")+". Zmiany na stronie pojawią się zwykle w ciągu 1–2 minut.","ok")},
+       function(e){status("Mecze opublikowane, ale nie udało się zapisać bazy zawodników: "+(e.message||"błąd GitHuba"),"err")});
+   })
    .catch(function(e){status(e.message||"Nie udało się opublikować.","err")});
 };
 
 function maDrab(X){return X.drab.some(function(R){return R.mecze.some(function(m){return m.a.n||m.b.n})})}
 /* ---------- start ---------- */
 function init(){
-  wczytajU(); ustawPodglad();
+  wczytajU(); wczytajBaze(); ustawPodglad();
+  if(typeof fetch==="function"&&/^[^/\s]+\/[^/\s]+$/.test(U.repo)) wczytajZawZGH().then(function(){ if($("#baza-okno").style.display==="flex") rysujBaze() });
   var zapisany=null; try{var szk=localStorage.getItem(LS); if(szk) zapisany=JSON.parse(szk)}catch(e){}
   /* zapisany stan (także pusty, po „Zresetuj turniej”) ma pierwszeństwo; dane startowe tylko, gdy nic nie zapisano */
   M=zapisany&&Array.isArray(zapisany.dni)?normalizuj(zapisany):normalizuj(START);
