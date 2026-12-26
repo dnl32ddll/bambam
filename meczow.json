@@ -8,7 +8,7 @@
    {"runda":"1. runda","a":"Cameron Menzies|gb-sct","b":"Jan Schmidt|de","godz":"15:00"},
    {"runda":"1. runda","a":"Mickey Mansell|ie","b":"Michal Smejda|cz","godz":"15:30"},
    {"runda":"1. runda","a":"Lukas Wenig|de","b":"Bradley Brooks|gb-eng","godz":"16:00"},
-   {"runda":"1. runda","a":"Dirk van Duijvenbode|nl","b":"Jaimy van de Weerd|nl","godz":"16:30"}
+   {"runda":"1. runda","a":"Dirk van Duijvenbode|nl","b":"Jaimy van de Weerd|de","godz":"16:30"}
   ]},
   {"od":"19:00","mecze":[
    {"runda":"1. runda","a":"Kim Huybrechts|be","b":"Samuel Price|gb-eng","godz":"19:00"},
@@ -19,6 +19,28 @@
    {"runda":"1. runda","a":"Kevin Doets|nl","b":"Dominik Gruellich|de","godz":"21:30"},
    {"runda":"1. runda","a":"Niko Springer|de","b":"Darius Labanauskas|lt","godz":"22:00"},
    {"runda":"1. runda","a":"Niels Zonneveld|nl","b":"Daniel Klose|de","godz":"22:30"}
+  ]}
+ ]},
+ {"data":"2026-07-11","turniej":"","tv":"","sesje":[
+  {"od":"13:00","mecze":[
+   {"runda":"2. runda","a":"(15) Damon Heta|au","b":"Gilding / Owen","godz":"13:00"},
+   {"runda":"2. runda","a":"(13) Mike de Decker|be","b":"Menzies / Schmidt","godz":"13:30"},
+   {"runda":"2. runda","a":"(14) Luke Woodhouse|gb-eng","b":"Vandenbogaerde / Horvat","godz":"14:00"},
+   {"runda":"2. runda","a":"(5) Danny Noppert|nl","b":"O'Connor / Białecki","godz":"14:30"},
+   {"runda":"2. runda","a":"(11) Jermaine Wattimena|nl","b":"Huybrechts / S. Price","godz":"15:00"},
+   {"runda":"2. runda","a":"(7) Chris Dobey|gb-eng","b":"van Duijvenbode / van de Weerd","godz":"15:30"},
+   {"runda":"2. runda","a":"(10) Wessel Nijman|nl","b":"Wenig / Brooks","godz":"16:00"},
+   {"runda":"2. runda","a":"(16) Krzysztof Ratajski|pl","b":"Cross / Hopp","godz":"16:30"}
+  ]},
+  {"od":"19:00","mecze":[
+   {"runda":"2. runda","a":"(6) Stephen Bunting|gb-eng","b":"Joyce / Varila","godz":"19:00"},
+   {"runda":"2. runda","a":"(4) James Wade|gb-eng","b":"Gurney / Kuivenhoven","godz":"19:30"},
+   {"runda":"2. runda","a":"(3) Jonny Clayton|gb-wls","b":"Sedlacek / Griffin","godz":"20:00"},
+   {"runda":"2. runda","a":"(2) Michael van Gerwen|nl","b":"Cullen / Manby","godz":"20:30"},
+   {"runda":"2. runda","a":"(1) Gian van Veen|nl","b":"Springer / Labanauskas","godz":"21:00"},
+   {"runda":"2. runda","a":"(12) Martin Schindler|de","b":"Doets / Gruellich","godz":"21:30"},
+   {"runda":"2. runda","a":"(8) Nathan Aspinall|gb-eng","b":"Mansell / Smejda","godz":"22:00"},
+   {"runda":"2. runda","a":"(9) Ross Smith|gb-eng","b":"Zonneveld / Klose","godz":"22:30"}
   ]}
  ]}
 ],
@@ -34,11 +56,29 @@
   {"kiedy":"10.07, 21:30","a":"Kevin Doets|nl","b":"Dominik Gruellich|de"},
   {"kiedy":"10.07, 21:00","a":"Joe Cullen|gb-eng","b":"Charlie Manby|gb-eng"},
   {"kiedy":"10.07, 14:30","a":"Andrew Gilding|gb-eng","b":"Rob Owen|gb-wls"},
-  {"kiedy":"10.07, 16:30","a":"Dirk van Duijvenbode|nl","b":"Jaimy van de Weerd|nl"},
+  {"kiedy":"10.07, 16:30","a":"Dirk van Duijvenbode|nl","b":"Jaimy van de Weerd|de"},
   {"kiedy":"10.07, 16:00","a":"Lukas Wenig|de","b":"Bradley Brooks|gb-eng"},
   {"kiedy":"10.07, 13:30","a":"Karel Sedlacek|cz","b":"Rhys Griffin|gb-wls"},
   {"kiedy":"10.07, 14:00","a":"Mario Vandenbogaerde|be","b":"Dragutin Horvat|de"},
   {"kiedy":"10.07, 13:00","a":"Ryan Joyce|gb-eng","b":"Mio Varila|fi"},
   {"kiedy":"10.07, 19:00","a":"Kim Huybrechts|be","b":"Samuel Price|gb-eng"}
+ ]},
+ {"nazwa":"2. runda","mecze":[
+  {"kiedy":"11.07, 21:00","a":"(1) Gian van Veen|nl","b":"Springer / Labanauskas"},
+  {"kiedy":"11.07, 16:30","a":"(16) Krzysztof Ratajski|pl","b":"Cross / Hopp"},
+  {"kiedy":"11.07, 22:00","a":"(8) Nathan Aspinall|gb-eng","b":"Mansell / Smejda"},
+  {"kiedy":"11.07, 22:30","a":"(9) Ross Smith|gb-eng","b":"Zonneveld / Klose"},
+  {"kiedy":"11.07, 19:30","a":"(4) James Wade|gb-eng","b":"Gurney / Kuivenhoven"},
+  {"kiedy":"11.07, 13:30","a":"(13) Mike de Decker|be","b":"Menzies / Schmidt"},
+  {"kiedy":"11.07, 14:30","a":"(5) Danny Noppert|nl","b":"O'Connor / Białecki"},
+  {"kiedy":"11.07, 21:30","a":"(12) Martin Schindler|de","b":"Doets / Gruellich"},
+  {"kiedy":"11.07, 20:30","a":"(2) Michael van Gerwen|nl","b":"Cullen / Manby"},
+  {"kiedy":"11.07, 13:00","a":"(15) Damon Heta|au","b":"Gilding / Owen"},
+  {"kiedy":"11.07, 15:30","a":"(7) Chris Dobey|gb-eng","b":"van Duijvenbode / van de Weerd"},
+  {"kiedy":"11.07, 16:00","a":"(10) Wessel Nijman|nl","b":"Wenig / Brooks"},
+  {"kiedy":"11.07, 20:00","a":"(3) Jonny Clayton|gb-wls","b":"Sedlacek / Griffin"},
+  {"kiedy":"11.07, 14:00","a":"(14) Luke Woodhouse|gb-eng","b":"Vandenbogaerde / Horvat"},
+  {"kiedy":"11.07, 19:00","a":"(6) Stephen Bunting|gb-eng","b":"Joyce / Varila"},
+  {"kiedy":"11.07, 15:00","a":"(11) Jermaine Wattimena|nl","b":"Huybrechts / S. Price"}
  ]}
 ]}
