@@ -14,6 +14,8 @@ button{font:inherit;cursor:pointer;border:1px solid #9aa3b2;background:#fff;bord
 button:hover{background:#e6ebf5}
 button.glowny{background:#2563eb;color:#fff;border-color:#2563eb}
 button.glowny:hover{background:#1d4fc0}
+#b-reset{background:#c62828;color:#fff;border-color:#c62828;font-weight:700}
+#b-reset:hover{background:#a31f1f}
 button.niebezp{color:#b3261e}
 button.mala{padding:3px 8px}
 input,select,textarea{font:inherit;border:1px solid #b6bcc8;border-radius:5px;padding:5px 7px;background:#fff;min-width:0;color:#1c2434}
@@ -71,6 +73,7 @@ body.zablokowany>*:not(#brama):not(script){display:none}
   <h1>Panel meczów</h1>
   <button id="b-aktualizuj" class="glowny" title="Przenosi wyniki z harmonogramu do drabinki, awansuje zwycięzców i wstawia nowe pary do harmonogramu">Aktualizuj dane z harmonogramu do drabinki</button>
   <button id="b-publikuj" class="glowny">Opublikuj na GitHubie</button>
+  <button id="b-reset" title="Czyści wszystkie dane turnieju w panelu (plik na GitHubie zmieni się dopiero po publikacji)">Zresetuj turniej</button>
 </header>
 <div id="status"></div>
 <div id="raport"></div>
@@ -775,6 +778,13 @@ function wczytaj(j,skad){
   var n=normalizuj(j); if(!n.dni.length&&!confirm("W pliku nie ma żadnych dni. Wczytać mimo to?")) return;
   M=n; sel=0; zapisz(); rysuj(); rysujDrab(); status("Wczytano dane: "+skad+" ("+M.dni.length+" dni).","ok");
 }
+$("#b-reset").onclick=function(){
+  var dni=M.dni.length, mecze=M.dni.reduce(function(a,d){return a+liczMeczy(d)},0), dr=M.drab.length;
+  var t=prompt("UWAGA: to usunie z panelu WSZYSTKIE dane turnieju ("+dni+" dni, "+mecze+" meczów w harmonogramie, "+dr+" rund drabinki).\nPlik na GitHubie zmieni się dopiero po „Opublikuj na GitHubie”.\n\nAby potwierdzić, wpisz: RESET");
+  if(t===null) return; if(t.trim().toUpperCase()!=="RESET") return status("Reset anulowany – nie wpisano RESET.","info");
+  M={dni:[],drab:[]}; sel=0; drR=0; zapisz(); rysuj(); rysujDrab(); $("#wp-kod").style.display="none"; $("#raport").className=""; $("#raport").innerHTML="";
+  status("Turniej wyzerowany w panelu. Dodaj dni i rundy od zera; GitHub zmieni się po kliknięciu „Opublikuj na GitHubie”.","ok");
+};
 function b64dec(t){return decodeURIComponent(escape(atob(t.replace(/\n/g,""))))}
 function b64enc(t){return btoa(unescape(encodeURIComponent(t)))}
 function naglGH(){var h={"Accept":"application/vnd.github+json"}; if(U.token)h["Authorization"]="Bearer "+U.token; return h}
@@ -1029,9 +1039,10 @@ function maDrab(X){return X.drab.some(function(R){return R.mecze.some(function(m
 /* ---------- start ---------- */
 function init(){
   wczytajU(); ustawPodglad();
-  try{var szk=localStorage.getItem(LS); M=szk?normalizuj(JSON.parse(szk)):normalizuj(START)}catch(e){M=normalizuj(START)}
-  if(!M.dni.length) M=normalizuj(START);
-  if(!maDrab(M)) M.drab=normalizuj(START).drab;
+  var zapisany=null; try{var szk=localStorage.getItem(LS); if(szk) zapisany=JSON.parse(szk)}catch(e){}
+  /* zapisany stan (także pusty, po „Zresetuj turniej”) ma pierwszeństwo; dane startowe tylko, gdy nic nie zapisano */
+  M=zapisany&&Array.isArray(zapisany.dni)?normalizuj(zapisany):normalizuj(START);
+  if(zapisany&&Array.isArray(zapisany.dni)&&!Array.isArray(zapisany.drab)&&!Array.isArray(zapisany.drabinka)) M.drab=normalizuj(START).drab;
   rysuj(); rysujDrab();
 }
 
