@@ -78,7 +78,7 @@ body.zablokowany>*:not(#brama):not(script){display:none}
 <details id="ustawienia">
   <summary>Ustawienia publikacji i wczytywania</summary>
   <div class="ustaw">
-    <label>Repozytorium (konto/nazwa)<input id="u-repo" placeholder="dnl32ddll/m"></label>
+    <label>Repozytorium (konto/nazwa)<input id="u-repo" placeholder="dnl32ddll/bambam"></label>
     <label>Gałąź<input id="u-galaz" placeholder="main"></label>
     <label>Ścieżka pliku z danymi<input id="u-sciezka" placeholder="meczow.json"></label>
     <label>Plik widżetu (do podglądu)<input id="u-widzet" placeholder="index.html"></label>
@@ -757,7 +757,7 @@ $("#b-dzien-usun").onclick=function(){
 };
 
 /* ---------- ustawienia ---------- */
-var U={repo:"dnl32ddll/m",galaz:"main",sciezka:"meczow.json",widzet:"index.html",token:"",zapam:false};
+var U={repo:"dnl32ddll/bambam",galaz:"main",sciezka:"meczow.json",widzet:"index.html",token:"",zapam:false};
 function wczytajU(){try{Object.assign(U,JSON.parse(localStorage.getItem(LSU)||"{}"))}catch(e){}
   $("#u-repo").value=U.repo;$("#u-galaz").value=U.galaz;$("#u-sciezka").value=U.sciezka;$("#u-widzet").value=U.widzet;$("#u-token").value=U.token;$("#u-zapam").checked=U.zapam}
 function czytajU(){
