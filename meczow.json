@@ -1,4 +1,14 @@
 {"dni":[
+ {"data":"2026-07-10","turniej":"European Darts Open (Et10)","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"13:00","mecze":[
+   {"runda":"1. runda","a":"Ryan Joyce|gb-eng","b":"Mio Varila|fi","link":"https://laczynasdart.pl/scoreboard/122185/"},
+   {"runda":"1. runda","a":"Karel Sedlacek|cz","b":"Rhys Griffin|gb-wls"},
+   {"runda":"1. runda","a":"Mario Vandenbogaerde|be","b":"Dragutin Horvat|de"}
+  ]}
+ ]}
 ],
 "drabinka":[
+ {"nazwa":"1. runda","mecze":[
+  {"kiedy":"10.07, 13:00","a":"Ryan Joyce|gb-eng","b":"Mio Varila|fi","link":"https://laczynasdart.pl/scoreboard/122185/"}
+ ]}
 ]}
