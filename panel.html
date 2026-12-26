@@ -46,6 +46,11 @@ summary{cursor:pointer;font-weight:600}
 .m{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;padding:6px 0;border-bottom:1px dashed #cfd4de}
 .m:last-child{border-bottom:0}
 .m input,.m .fl,.m .nr,.m .akc{flex-shrink:0}.m .r{width:96px}.m .n{flex:0 1 200px;min-width:100px}.m .k{width:86px}.m .w{width:54px;text-align:center;font-weight:700}.m .sr{width:62px;text-align:center}.m .lk{flex:0 1 90px;min-width:60px;font-size:.8rem;padding-left:6px;padding-right:6px}.m .gd{width:58px;text-align:center;font-size:.85rem;padding-left:4px;padding-right:4px}
+.mk{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;padding:7px 10px;margin:4px 0;background:#eceff4;border:1px solid #d5d9e0;border-radius:6px;color:#2b3345;font-size:.9rem}
+.mk .nr{width:22px;color:#8a93a3;text-align:right;font-size:.8rem}.mk .sp{flex:1}.mk .vs{color:#8a93a3}.mk img{width:18px;height:auto}.mk .fl{display:inline-flex;vertical-align:middle;width:18px}
+.mk-g{font-weight:700;width:44px}.mk-r{width:96px;color:#5b6475;font-size:.8rem}.mk-p{display:inline-flex;gap:5px;align-items:center;min-width:150px}.mk-w{font-weight:700;min-width:34px;text-align:center}.mk-sr{color:#5b6475;font-size:.8rem}.mk-l{color:#1d5fd1;font-size:.78rem}
+.mk select{font-size:.8rem}
+input[readonly]{background:#eceff4;color:#5b6475}
 .m input[readonly]{background:#eceff4;color:#5b6475;cursor:not-allowed}
 .m img{width:18px;height:auto}
 .m .fl{width:18px;display:inline-flex}
@@ -74,7 +79,7 @@ body.zablokowany>*:not(#brama):not(script){display:none}
 <div id="brama"><form id="brama-f" autocomplete="off"><input id="brama-h" type="password" aria-label=" " autofocus></form></div>
 <header>
   <h1>Panel meczów</h1>
-  <button id="b-aktualizuj" class="glowny" title="Przenosi wyniki i linki z harmonogramu do drabinki oraz wstawia do harmonogramu nowe pary z drabinki. Zwycięzców do kolejnej rundy wpisujesz ręcznie.">Aktualizuj dane z harmonogramu do drabinki</button>
+  <button id="b-aktualizuj" class="glowny" title="Buduje harmonogram z drabinki: mecze z terminem trafiają do właściwych dni, ułożone chronologicznie. Sesje i kanały TV ustawiasz w harmonogramie.">Aktualizuj dane do harmonogramu z drabinki</button>
   <button id="b-publikuj" class="glowny">Opublikuj na GitHubie</button>
   <button id="b-reset" title="Czyści wszystkie dane turnieju w panelu (plik na GitHubie zmieni się dopiero po publikacji)">Zresetuj turniej</button>
   <button id="b-baza" title="Przeglądanie i edycja bazy zawodników (nazwisko → flaga)">Baza zawodników</button>
@@ -98,18 +103,17 @@ body.zablokowany>*:not(#brama):not(script){display:none}
   </div>
 </details>
 
-<div class="pasek zakl" id="zakladki"><button id="z-harm" class="on">Harmonogram</button><button id="z-drab">Drabinka</button></div>
+<div class="pasek zakl" id="zakladki"><button id="z-drab" class="on">Drabinka</button><button id="z-harm">Harmonogram</button></div>
 <div class="app">
   <main>
-    <div class="karta" id="karta-drab" style="display:none">
+    <div class="karta" id="karta-drab">
       <div id="drab-edytor"></div>
       <div class="pasek" style="padding:14px 0 8px;margin-top:10px;border:0;border-top:1px solid #cfd4de;background:none"><button id="b-wp-html" title="Awaryjnie: odtwarza kod HTML tabeli z WordPressa na podstawie drabinki z panelu">Generuj kod HTML tabeli (WordPress)</button> <label style="font-size:.85rem;margin-left:8px"><input id="wp-ciemny" type="checkbox" checked> ciemne kolory jak w widżecie (style w kodzie)</label></div>
       <div id="wp-kod" style="display:none;margin-bottom:10px"><textarea class="json" id="wp-kod-t" readonly style="width:100%;height:130px"></textarea><div style="margin-top:4px"><button id="b-wp-kopiuj">Kopiuj kod</button> <button id="b-wp-zamknij">Zamknij</button></div></div>
     </div>
-    <div class="karta" id="karta-harm">
+    <div class="karta" id="karta-harm" style="display:none">
       <div class="pasek" style="padding:0;border:0;background:none">
         <label>Dzień: <select id="dzien"></select></label>
-        <button id="b-dzien-dodaj">+ Dzień</button>
         <button id="b-dzien-usun" class="niebezp">Usuń dzień</button>
       </div>
       <div id="edytor"></div>
@@ -117,7 +121,7 @@ body.zablokowany>*:not(#brama):not(script){display:none}
   </main>
   <aside class="podglad karta">
     <h3>Podgląd na żywo</h3>
-    <div class="pasek" style="padding:0 0 8px;border:0;background:none"><button class="mala on" id="pw-mecze">Mecze</button><button class="mala" id="pw-drab">Drabinka</button></div>
+    <div class="pasek" style="padding:0 0 8px;border:0;background:none"><button class="mala" id="pw-mecze">Mecze</button><button class="mala on" id="pw-drab">Drabinka</button></div>
     <iframe id="pod" title="Podgląd widżetu"></iframe>
     <p class="opis" id="pod-info"></p>
   </aside>
@@ -696,44 +700,34 @@ function opcjeDni(){
     return '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(d.data||"(brak daty)")+' · '+liczMeczy(d)+' mecz.</option>'}).join("");
 }
 function pole(lvl,f,val,att){return 'data-lvl="'+lvl+'" data-f="'+f+'" value="'+esc(val)+'" '+(att||'')}
-function wierszMeczu(s,j,m,k,n){
-  var base='data-s="'+j+'" data-m="'+k+'" ';
-  function fl(z,id){var u=flagaUrl(z.k);return '<span class="fl" data-fl="'+id+'">'+(u?'<img src="'+u+'" alt="">':'')+'</span>'}
-  return '<div class="m" data-mm="'+j+'.'+k+'"><span class="nr">'+(k+1)+'.</span>'
-   +'<input class="lk" '+base+pole("m","link",m.link,'placeholder="link" title="Link: przed wynikiem ikona „i” (INFO), po wpisaniu wyniku ikona statystyk"')+'>'
-   +'<input class="gd" '+base+pole("m","godz",m.godz,'placeholder="godz." title="Godzina meczu, np. 20:45 (trafia do drabinki jako termin)"')+'>'
-   +'<input class="r" list="dl-rundy" '+base+pole("m","runda",m.runda,'placeholder="runda"')+'>'
-   +'<input class="n" list="dl-zaw" '+base+pole("m","a.n",m.a.n,'placeholder="Zawodnik 1 (puste = TBA)"')+'>'
-   +'<input class="k" list="dl-flagi" '+base+pole("m","a.k",m.a.k,'placeholder="flaga"')+'>'+fl(m.a,'a')
-   +'<span class="vs">–</span>'
-   +'<input class="n" list="dl-zaw" '+base+pole("m","b.n",m.b.n,'placeholder="Zawodnik 2 (puste = TBA)"')+'>'
-   +'<input class="k" list="dl-flagi" '+base+pole("m","b.k",m.b.k,'placeholder="flaga"')+'>'+fl(m.b,'b')
-   +'<input class="w" '+base+pole("m","wynik",m.wynik,'placeholder="3-0" title="Wynik"')+'>'
-   +'<input class="sr" '+base+pole("m","sr0",m.sr[0],'placeholder="śr. 1" title="Średnia zawodnika 1"')+'>'
-   +'<input class="sr" '+base+pole("m","sr1",m.sr[1],'placeholder="śr. 2" title="Średnia zawodnika 2"')+'>'
-   +'<span class="akc"><button class="mala" data-act="m-gora" '+base+'title="Wyżej">↑</button><button class="mala" data-act="m-dol" '+base+'title="Niżej">↓</button><button class="mala niebezp" data-act="m-usun" '+base+'title="Usuń mecz">✕</button></span></div>';
+function wierszMeczu(s,j,m,k,d){
+  function fl(z){var u=flagaUrl(z.k);return '<span class="fl">'+(u?'<img src="'+u+'" alt="">':'')+'</span>'}
+  function nz(z){return esc(z.n||"TBA")}
+  var sr=(m.sr[0]!==""&&m.sr[1]!=="")?'<span class="mk-sr">('+esc(m.sr[0])+' / '+esc(m.sr[1])+')</span>':'';
+  var wyb=d.sesje.length>1?'<select class="przen" data-s="'+j+'" data-m="'+k+'" title="Przenieś mecz do innej sesji">'+d.sesje.map(function(x,i){return '<option value="'+i+'"'+(i===j?' selected':'')+'>Sesja '+(i+1)+(x.od?' (od '+esc(x.od)+')':'')+'</option>'}).join("")+'</select>':'';
+  return '<div class="mk"><span class="nr">'+(k+1)+'.</span><span class="mk-g">'+esc(m.godz||"–")+'</span><span class="mk-r">'+esc(m.runda)+'</span>'
+   +'<span class="mk-p">'+nz(m.a)+' '+fl(m.a)+'</span><span class="vs">–</span><span class="mk-p">'+fl(m.b)+' '+nz(m.b)+'</span>'
+   +'<span class="mk-w">'+esc(m.wynik||"")+'</span>'+sr+(m.link?'<span class="mk-l" title="'+esc(m.link)+'">link ✓</span>':'')+'<span class="sp"></span>'+wyb+'</div>';
 }
 function rysuj(fokus){
   bazaWiedzy(); opcjeDni();
   var d=M.dni[sel], e=$("#edytor");
-  if(!d){e.innerHTML='<div class="pusto">Brak dni. Kliknij „+ Dzień”.</div>';return podglad()}
+  if(!d){e.innerHTML='<div class="pusto">Harmonogram jest pusty. Wpisz mecze z terminami w zakładce „Drabinka” i kliknij „Aktualizuj dane do harmonogramu z drabinki”.</div>';return podglad()}
   var h='<div class="dzien-pola">'
-    +'<label>Data<input type="date" '+pole("d","data",d.data)+'></label>'
+    +'<label>Data<input type="date" readonly title="Data wynika z terminów w drabince" '+pole("d","data",d.data)+'></label>'
     +'<label>Turniej<input '+pole("d","turniej",d.turniej,'placeholder="MŚ PDC"')+'></label>'
     +'<label>Kanał TV (cały dzień)<input '+pole("d","tv",d.tv,'placeholder="CANAL+ Sport 5"')+'></label></div>';
   d.sesje.forEach(function(s,j){
     h+='<div class="sesja"><div class="sesja-gl"><div class="sesja-pola" style="display:flex;gap:10px;flex-wrap:wrap">'
-      +'<label>Sesja od<input type="time" data-s="'+j+'" '+pole("s","od",s.od)+'></label>'
+      +'<label>Sesja '+(j+1)+' – od<input type="time" data-s="'+j+'" '+pole("s","od",s.od)+'></label>'
       +'<label>Własny kanał TV (opcjonalnie)<input data-s="'+j+'" '+pole("s","tv",s.tv,'placeholder="jak w całym dniu"')+'></label></div><span class="sp"></span>'
-      +'<button class="mala" data-act="s-gora" data-s="'+j+'">↑</button><button class="mala" data-act="s-dol" data-s="'+j+'">↓</button>'
-      +'<button class="mala niebezp" data-act="s-usun" data-s="'+j+'">Usuń sesję</button></div><div class="mecze">';
-    s.mecze.forEach(function(m,k){h+=wierszMeczu(s,j,m,k)});
+      +'<button class="mala niebezp" data-act="s-usun" data-s="'+j+'" title="Mecze tej sesji przejdą do sąsiedniej">Usuń sesję</button></div><div class="mecze">';
+    s.mecze.forEach(function(m,k){h+=wierszMeczu(s,j,m,k,d)});
     if(!s.mecze.length) h+='<div class="pusto">Brak meczów w tej sesji.</div>';
-    h+='<button data-act="m-dodaj" data-s="'+j+'">+ Mecz</button></div></div>';
+    h+='</div></div>';
   });
-  h+='<p><button data-act="s-dodaj" class="glowny">+ Sesja</button></p>';
+  h+='<p><button data-act="s-dodaj" class="glowny">+ Sesja</button> <span class="opis">Mecze przenosisz między sesjami listą przy każdym meczu (pojawia się, gdy dzień ma co najmniej 2 sesje).</span></p>';
   e.innerHTML=h;
-  if(fokus){var el=e.querySelector('[data-mm="'+fokus+'"] input.n'); if(el)el.focus()}
   podglad();
 }
 
@@ -776,38 +770,29 @@ $("#edytor").addEventListener("input",function(e){
   }
 });
 $("#edytor").addEventListener("change",function(e){
-  var el=e.target, f=el.dataset&&el.dataset.f;
-  if(f==="a.n"||f==="b.n"){ /* podpowiedz flagę ze znanych zawodników */
-    var k=znajdzKraj(el.value);
-    var kEl=el.closest(".m").querySelector('[data-f="'+f[0]+'.k"]');
-    if(k&&kEl&&kEl.value!==k){kEl.value=k;kEl.dispatchEvent(new Event("input",{bubbles:true}))}
+  var el=e.target, d=M.dni[sel]; if(!d) return;
+  if(el.classList&&el.classList.contains("przen")){
+    var z=d.sesje[+el.dataset.s], m=z.mecze.splice(+el.dataset.m,1)[0], cel=d.sesje[+el.value]; cel.mecze.push(m); sortSes(cel); zapisz(); rysuj(); return;
   }
-  if(f&&/\.k$/.test(f)){ var nEl=el.closest(".m").querySelector('[data-f="'+f[0]+'.n"]'); if(nEl) ucz(nEl.value,el.value,true) }
+  if(el.dataset&&el.dataset.lvl==="s"&&el.dataset.f==="od"){ sortSesje(d); zapisz(); rysuj() }
 });
 function przesun(arr,i,o){var j=i+o; if(j<0||j>=arr.length)return false; var t=arr[i];arr[i]=arr[j];arr[j]=t;return true}
 $("#edytor").addEventListener("click",function(e){
   var b=e.target.closest("button[data-act]"); if(!b) return;
-  var d=M.dni[sel], a=b.dataset.act, j=+b.dataset.s, k=+b.dataset.m, s=d.sesje[j], fok=null;
-  if(a==="m-dodaj"){
-    var ost=s.mecze[s.mecze.length-1];
-    s.mecze.push({runda:ost?ost.runda:"1. runda",a:{n:"",k:""},b:{n:"",k:""},wynik:"",sr:["",""],link:"",godz:""}); fok=j+"."+(s.mecze.length-1);
-  } else if(a==="m-usun"){ s.mecze.splice(k,1) }
-  else if(a==="m-gora"){ przesun(s.mecze,k,-1) } else if(a==="m-dol"){ przesun(s.mecze,k,1) }
-  else if(a==="s-dodaj"){ d.sesje.push({od:"20:15",tv:"",mecze:[]}) }
-  else if(a==="s-usun"){ if(!confirm("Usunąć całą sesję razem z meczami?")) return; d.sesje.splice(j,1) }
-  else if(a==="s-gora"){ przesun(d.sesje,j,-1) } else if(a==="s-dol"){ przesun(d.sesje,j,1) }
-  zapisz(); rysuj(fok);
+  var d=M.dni[sel], a=b.dataset.act, j=+b.dataset.s, s=d.sesje[j];
+  if(a==="s-dodaj"){ d.sesje.push({od:"20:15",tv:"",mecze:[]}); sortSesje(d) }
+  else if(a==="s-usun"){
+    if(d.sesje.length<2) return status("Dzień musi mieć co najmniej jedną sesję.","err");
+    if(s.mecze.length&&!confirm("Usunąć sesję? Jej "+s.mecze.length+" mecz(e) przejdą do sąsiedniej sesji.")) return;
+    var cel=d.sesje[j>0?j-1:1]; cel.mecze=cel.mecze.concat(s.mecze); sortSes(cel); d.sesje.splice(j,1);
+  }
+  zapisz(); rysuj();
 });
+function sortSesje(d){ d.sesje.sort(function(a,b){var x=pad5(a.od)||"99:99",y=pad5(b.od)||"99:99";return x<y?-1:x>y?1:0}) }
 $("#dzien").addEventListener("change",function(){sel=+this.value;rysuj()});
-function dodajDniISO(iso,n){return new Date(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10)+n)).toISOString().slice(0,10)}
-$("#b-dzien-dodaj").onclick=function(){
-  var o=M.dni[M.dni.length-1];
-  M.dni.push({data:o&&/^\d{4}-/.test(o.data)?dodajDniISO(o.data,1):"",turniej:o?o.turniej:"",tv:o?o.tv:"",sesje:[{od:"20:15",tv:"",mecze:[]}]});
-  sel=M.dni.length-1; zapisz(); rysuj();
-};
 $("#b-dzien-usun").onclick=function(){
   var d=M.dni[sel]; if(!d) return;
-  if(!confirm("Usunąć dzień "+d.data+" razem ze wszystkimi meczami?")) return;
+  if(!confirm("Usunąć dzień "+d.data+" z harmonogramu? (mecze wrócą po kolejnym kliknięciu „Aktualizuj”, o ile mają termin w drabince)")) return;
   M.dni.splice(sel,1); sel=Math.max(0,Math.min(sel,M.dni.length-1)); zapisz(); rysuj();
 };
 
@@ -1009,25 +994,79 @@ function htmlTabelaWP(D,flagaUrlF,ciemny){
   var TH=ciemny?' style="background:#02122a;color:#eef1f6;border:1px solid #1d3f70;border-bottom:2px solid #2d578f"':'';
   return '<figure class="wp-block-table tabela-mala has-custom-css" style="font-size:16px"><table'+(ciemny?' style="background:#0a2243;color:#eef1f6;border-collapse:collapse"':'')+'><thead><tr><th'+TH+'>Data, etap</th><th'+TH+'></th><th'+TH+'>Wynik</th><th'+TH+'></th></tr></thead><tbody>'+wiersze.join("")+'</tbody></table></figure>';
 }
+/* ---------- drabinka -> harmonogram ---------- */
+function pad5(g){var m=/^(\d{1,2}):(\d{2})$/.exec(String(g||"").trim());return m?(m[1].length<2?"0":"")+m[1]+":"+m[2]:""}
+function parsujKiedy(t){var m=/^\s*(\d{1,2})\.(\d{1,2})\.?(?:\D+(\d{1,2}:\d{2}))?\s*$/.exec(String(t||""));return m?{d:+m[1],m:+m[2],g:pad5(m[3])}:null}
+function rokDla(d,m,ref){ /* rok, przy którym data wypada najbliżej daty odniesienia (ISO) */
+  var r0=+ref.slice(0,4),best=r0,bd=1e18,rt=Date.UTC(+ref.slice(0,4),+ref.slice(5,7)-1,+ref.slice(8,10));
+  for(var y=r0-1;y<=r0+1;y++){var df=Math.abs(Date.UTC(y,m-1,d)-rt);if(df<bd){bd=df;best=y}}
+  return best;
+}
+function sortSes(s){ s.mecze=s.mecze.map(function(m,i){return {m:m,i:i}}).sort(function(x,y){var a=x.m.godz||"99:99",b=y.m.godz||"99:99";return a<b?-1:a>b?1:x.i-y.i}).map(function(o){return o.m}) }
+function aktualizujHarmonogram(M,dzisISO){
+  var R={mecze:0,nowe:0,dni:0,bezTerminu:[],usuniete:[],ostrz:[]}, D=M.drab;
+  var ist=M.dni.map(function(d){return d.data}).filter(function(x){return /^\d{4}-\d{2}-\d{2}$/.test(x)}).sort();
+  var ref=ist.length?ist[ist.length>>1]:(dzisISO||new Date().toISOString().slice(0,10));
+  /* 1) mecze z drabinki z terminem */
+  var poz=[];
+  D.forEach(function(Ru,r){Ru.mecze.forEach(function(bm,j){
+    var nazwany=!pusty(bm.a.n)||!pusty(bm.b.n);
+    var k=parsujKiedy(bm.kiedy);
+    if(!k){ if(nazwany&&!pusty(bm.a.n)&&!pusty(bm.b.n)) R.bezTerminu.push(bm.a.n+" – "+bm.b.n+" ("+Ru.nazwa+(bm.kiedy?", „"+bm.kiedy+"”":"")+")"); return }
+    var iso=rokDla(k.d,k.m,ref)+"-"+("0"+k.m).slice(-2)+"-"+("0"+k.d).slice(-2);
+    var par=(!pusty(bm.a.n)||!pusty(bm.b.n))?[klucz(bm.a.n),klucz(bm.b.n)].sort().join("|"):"#"+j;
+    poz.push({iso:iso,g:k.g,kl:(kanon(Ru.nazwa)||klucz(Ru.nazwa))+"|"+par,ord:poz.length,m:{runda:Ru.nazwa,a:kopiaZ(bm.a),b:kopiaZ(bm.b),wynik:bm.wynik||"",sr:[bm.sr[0],bm.sr[1]],link:bm.link||"",godz:k.g}});
+  })});
+  /* 2) dotychczasowe przypisanie do sesji (dzień + indeks sesji), żeby ręczne grupowanie przetrwało */
+  var stare={}, nowe={}, dni={};
+  M.dni.forEach(function(d){ dni[d.data]=d; d.sesje.forEach(function(s,si){ s.mecze.forEach(function(m){
+    stare[d.data+"|"+(kanon(m.runda)||klucz(m.runda))+"|"+(pusty(m.a.n)&&pusty(m.b.n)?"#?":[klucz(m.a.n),klucz(m.b.n)].sort().join("|"))]=s;
+  })})});
+  var ileStarych=M.dni.reduce(function(a,d){return a+d.sesje.reduce(function(b,s){return b+s.mecze.length},0)},0);
+  /* czyścimy mecze ze starych sesji, ale zostawiamy dni i sesje (godziny „od”, kanały) */
+  M.dni.forEach(function(d){d.sesje.forEach(function(s){s.mecze=[]})});
+  poz.sort(function(a,b){return a.iso<b.iso?-1:a.iso>b.iso?1:(a.g||"99:99")<(b.g||"99:99")?-1:(a.g||"99:99")>(b.g||"99:99")?1:a.ord-b.ord});
+  poz.forEach(function(p){
+    var d=dni[p.iso];
+    if(!d){
+      var wz=null; M.dni.forEach(function(x){ if(x.data<p.iso&&(!wz||x.data>wz.data)) wz=x }); if(!wz) wz=M.dni[0];
+      d={data:p.iso,turniej:wz?wz.turniej:"",tv:wz?wz.tv:"",sesje:[]}; M.dni.push(d); dni[p.iso]=d; R.dni++;
+    }
+    var s=stare[p.iso+"|"+p.kl]; if(s&&d.sesje.indexOf(s)<0) s=null;
+    if(!s){
+      if(!d.sesje.length){ d.sesje.push({od:p.g||"",tv:"",mecze:[]}) }
+      var ss=d.sesje.slice().sort(function(a,b){return pad5(a.od)<pad5(b.od)?-1:pad5(a.od)>pad5(b.od)?1:0});
+      s=ss[0]; if(p.g) ss.forEach(function(x){ if(x.od&&pad5(x.od)<=p.g) s=x });
+      R.nowe++;
+    }
+    s.mecze.push(p.m); R.mecze++;
+  });
+  /* 3) sprzątanie: puste sesje bez własnego kanału i puste dni znikają */
+  M.dni.forEach(function(d){ d.sesje=d.sesje.filter(function(s){return s.mecze.length||s.tv}); d.sesje.sort(function(a,b){return pad5(a.od)<pad5(b.od)?-1:pad5(a.od)>pad5(b.od)?1:0}); d.sesje.forEach(sortSes) });
+  var puste=M.dni.filter(function(d){return !d.sesje.length}); puste.forEach(function(d){R.usuniete.push("dzień "+d.data)});
+  M.dni=M.dni.filter(function(d){return d.sesje.length}).sort(function(a,b){return a.data<b.data?-1:a.data>b.data?1:0});
+  R.ubyloMeczy=Math.max(0,ileStarych-(R.mecze-R.nowe));
+  return R;
+}
 /*LOGIKA_END*/
 
 /* ---------- drabinka: edytor ---------- */
-var drR=0, widokPod="mecze";
+var drR=0, widokPod="drabinka";
 function wierszDr(r,j,m){
   var base='data-r="'+r+'" data-j="'+j+'" ';
   function fl(z,id){var u=flagaUrl(z.k);return '<span class="fl" data-fl="'+id+'">'+(u?'<img src="'+u+'" alt="">':'')+'</span>'}
   function p(f,v,att){return base+'data-f="'+f+'" value="'+esc(v)+'" '+(att||'')}
   return '<div class="m" data-dj="'+j+'"><span class="nr">'+(j+1)+'.</span>'
-   +'<input class="lk" '+p("link",m.link,'placeholder="link" readonly title="Uzupełnia się z harmonogramu przyciskiem „Aktualizuj”"')+'>'
-   +'<input class="r" '+p("kiedy",m.kiedy,'placeholder="kiedy" readonly title="Uzupełnia się z harmonogramu przyciskiem „Aktualizuj”"')+'>'
+   +'<input class="lk" '+p("link",m.link,'placeholder="link" title="Link: przed wynikiem ikona „i” (INFO), po wpisaniu wyniku ikona statystyk"')+'>'
+   +'<input class="r" '+p("kiedy",m.kiedy,'placeholder="27.12, 20:45" title="Data i godzina, np. 27.12, 20:45 – na tej podstawie powstaje harmonogram"')+'>'
    +'<input class="n" list="dl-zaw" '+p("a.n",m.a.n,'placeholder="Zawodnik 1"')+'>'
    +'<input class="k" list="dl-flagi" '+p("a.k",m.a.k,'placeholder="flaga"')+'>'+fl(m.a,'a')
    +'<span class="vs">–</span>'
    +'<input class="n" list="dl-zaw" '+p("b.n",m.b.n,'placeholder="Zawodnik 2"')+'>'
    +'<input class="k" list="dl-flagi" '+p("b.k",m.b.k,'placeholder="flaga"')+'>'+fl(m.b,'b')
-   +'<input class="w" '+p("wynik",m.wynik,'placeholder="3-0" readonly title="Uzupełnia się z harmonogramu przyciskiem „Aktualizuj”"')+'>'
-   +'<input class="sr" '+p("sr0",m.sr[0],'placeholder="śr. 1" readonly title="Uzupełnia się z harmonogramu przyciskiem „Aktualizuj”"')+'>'
-   +'<input class="sr" '+p("sr1",m.sr[1],'placeholder="śr. 2" readonly title="Uzupełnia się z harmonogramu przyciskiem „Aktualizuj”"')+'>'
+   +'<input class="w" '+p("wynik",m.wynik,'placeholder="3-0"')+'>'
+   +'<input class="sr" '+p("sr0",m.sr[0],'placeholder="śr. 1"')+'>'
+   +'<input class="sr" '+p("sr1",m.sr[1],'placeholder="śr. 2"')+'>'
    +'<span class="akc"><button class="mala niebezp" data-act="dr-usun" '+base+'title="Usuń ten mecz z drabinki">✕</button></span></div>';
 }
 function rysujDrab(){
@@ -1039,7 +1078,7 @@ function rysujDrab(){
     +(R?'<label>Nazwa: <input id="dr-nazwa" value="'+esc(R.nazwa)+'" style="width:150px"></label>':'')
     +'<button id="dr-runda-dodaj" title="Dodaje nową rundę po wybranej (albo na początku, gdy nie ma żadnej)">+ Runda</button>'
     +(R?'<button id="dr-runda-usun" class="niebezp" title="Usuwa wybraną rundę razem z jej meczami">Usuń rundę</button>':'')
-    +'</div>'+(R?'<p class="opis">Pary możesz wpisywać ręcznie (zwłaszcza 1. rundę). Zawodnik: „(32) Imię Nazwisko”, flaga: kod kraju. Zwycięzców do następnej rundy wpisujesz ręcznie. Link, termin, wynik i średnie (szare pola) uzupełnia się z harmonogramu przyciskiem „Aktualizuj” na górze, a on też wstawi nowe pary z drabinki do harmonogramu; wszystko, co zmienisz tu ręcznie, zapisze się razem z „Opublikuj na GitHubie”.</p>':'<div class="pusto">Brak rund. Kliknij „+ Runda”.</div>');
+    +'</div>'+(R?'<p class="opis">Wpisuj tu wszystko: pary, termin (np. 27.12, 20:45), link, wynik i średnie. Zwycięzców do następnej rundy wpisujesz ręcznie. Przycisk „Aktualizuj dane do harmonogramu z drabinki” na górze buduje z tego harmonogram (dni i mecze chronologicznie); sesje i kanały TV ustawiasz potem w zakładce „Harmonogram”.</p>':'<div class="pusto">Brak rund. Kliknij „+ Runda”.</div>');
   if(R){ R.mecze.forEach(function(m,j){h+=wierszDr(drR,j,m)}); h+='<div style="padding:8px 0 0"><button id="dr-mecz-dodaj">+ Mecz</button></div>' }
   e.innerHTML=h; podglad();
 }
@@ -1104,8 +1143,7 @@ $("#z-drab").onclick=function(){zakladka(true)};
 function pokazRaport(R){
   var r=$("#raport");
   function lista(t,kl,a){return a.length?'<div class="'+kl+'"><h4>'+t+' ('+a.length+')</h4><ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':''}
-  var zm=[]; if(R.wyniki)zm.push("wyniki przeniesione do drabinki: "+R.wyniki); if(R.linki)zm.push("linki przeniesione do drabinki: "+R.linki); if(R.terminy)zm.push("terminy meczów w drabince: "+R.terminy); if(R.pary)zm.push("nowe pary wstawione do harmonogramu: "+R.pary);
-  var h=lista("Błędy – tego nie udało się przenieść","bl",R.bledy)+lista("Uwagi","os",R.ostrz)+lista("Zmiany","zm",zm);
+  var h=lista("Pominięte – brak terminu w drabince (wpisz np. 27.12, 20:45)","os",R.bezTerminu)+lista("Usunięte z harmonogramu","os",R.usuniete)+lista("Zmiany","zm",R.zm||[]);
   if(!h){r.className="";r.innerHTML="";return}
   r.innerHTML='<button class="mala zam" id="raport-x">Zamknij ✕</button>'+h; r.className="on";
   $("#raport-x").onclick=function(){r.className="";r.innerHTML=""};
@@ -1120,11 +1158,12 @@ $("#b-wp-kopiuj").onclick=function(){var a=$("#wp-kod-t");a.focus();a.select();
   (navigator.clipboard?navigator.clipboard.writeText(a.value):Promise.reject()).then(function(){status("Skopiowano kod HTML.","ok")}).catch(function(){try{document.execCommand("copy");status("Skopiowano kod HTML.","ok")}catch(e){status("Zaznacz kod i skopiuj (Ctrl+C).","err")}})};
 $("#b-wp-zamknij").onclick=function(){$("#wp-kod").style.display="none"};
 $("#b-aktualizuj").onclick=function(){
-  var R=aktualizujDrabinke(M); zapisz(); rysuj(); rysujDrab(); pokazRaport(R);
-  var zm=R.wyniki+R.linki+R.terminy+R.pary;
-  if(R.bledy.length) status("Drabinka zaktualizowana częściowo: "+R.bledy.length+" mecz(e) nie pasuje do drabinki – szczegóły poniżej.","err");
-  else if(zm) status("Drabinka zaktualizowana (wyniki: "+R.wyniki+", linki: "+R.linki+", terminy: "+R.terminy+", nowe pary w harmonogramie: "+R.pary+").","ok");
-  else status("Drabinka jest aktualna – nic do zmiany.","ok");
+  var kopia=JSON.parse(JSON.stringify(M)), R=aktualizujHarmonogram(kopia);
+  if(R.ubyloMeczy>0&&!confirm("W harmonogramie jest "+R.ubyloMeczy+" mecz(e), których nie ma w drabince z terminem (albo mają inną parę). Po aktualizacji znikną z harmonogramu. Kontynuować?")) return status("Aktualizacja anulowana.","info");
+  M=kopia; sel=Math.min(sel,Math.max(M.dni.length-1,0)); zapisz(); rysuj(); rysujDrab();
+  R.zm=[]; R.zm.push("mecze w harmonogramie: "+R.mecze+" (w "+M.dni.length+" dniach)"); if(R.dni)R.zm.push("nowe dni: "+R.dni); if(R.nowe)R.zm.push("mecze nowe lub przeniesione (przypisane do sesji wg godziny): "+R.nowe);
+  pokazRaport(R);
+  status("Harmonogram zaktualizowany z drabinki: "+R.mecze+" meczów w "+M.dni.length+" dniach"+(R.bezTerminu.length?" ("+R.bezTerminu.length+" bez terminu – pominięte)":"")+".","ok");
 };
 
 /* ---------- wyjście ---------- */
@@ -1157,7 +1196,7 @@ function init(){
   /* zapisany stan (także pusty, po „Zresetuj turniej”) ma pierwszeństwo; dane startowe tylko, gdy nic nie zapisano */
   M=zapisany&&Array.isArray(zapisany.dni)?normalizuj(zapisany):normalizuj(START);
   if(zapisany&&Array.isArray(zapisany.dni)&&!Array.isArray(zapisany.drab)&&!Array.isArray(zapisany.drabinka)) M.drab=normalizuj(START).drab;
-  rysuj(); rysujDrab();
+  rysuj(); rysujDrab(); zakladka(true);
 }
 
 /* ---------- hasło wejściowe ----------
